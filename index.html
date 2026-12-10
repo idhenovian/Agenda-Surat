@@ -267,12 +267,12 @@
     </div>
   </div>
 
-  <!-- MODAL REKAP & LAPORAN RESMI -->
-  <div id="rekapModal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl my-4">
-      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4 no-print">
+ <!-- MODAL REKAP & LAPORAN RESMI -->
+  <div id="rekapModal" class="fixed inset-0 bg-black/60 z-40 hidden items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl my-2 sm:my-6">
+      <div class="sticky top-0 z-10 bg-white flex justify-between items-center gap-2 border-b pb-3 mb-4 no-print">
         <h2 class="text-base font-bold text-slate-800">Rekap & Laporan Resmi Agenda Surat (A4)</h2>
-        <button onclick="closeRekapModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        <button onclick="closeRekapModal()" title="Tutup" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center text-xl font-bold transition">&times;</button>
       </div>
 
       <!-- Filter Periode -->
@@ -319,13 +319,18 @@
         </div>
       </div>
 
-      <!-- Tombol Download Excel & Print PDF -->
-      <div class="flex flex-wrap gap-2 mb-4 no-print">
-        <button onclick="downloadExcelServer()" id="btnExportExcel" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
-          Download Excel (.xlsx)
-        </button>
-        <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
-          Cetak / Simpan PDF (A4)
+      <!-- Tombol Download Excel, Print PDF & Tutup -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadExcelServer()" id="btnExportExcel" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
+            Download Excel (.xlsx)
+          </button>
+          <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
+            Cetak / Simpan PDF (A4)
+          </button>
+        </div>
+        <button onclick="closeRekapModal()" class="bg-slate-200 hover:bg-red-600 hover:text-white text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg transition">
+          Tutup
         </button>
       </div>
 

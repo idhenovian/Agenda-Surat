@@ -2,231 +2,253 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agenda Surat - SD Negeri Cancung 1 Bubulan</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e3a8a" />
+  <title>Agenda Surat - SD Negeri Cancung I Bubulan</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
     @media print {
-      @page { size: A4 landscape; margin: 1.2cm; }
-      body { background: white !important; color: black !important; }
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
       .no-print { display: none !important; }
-      #printArea { display: block !important; position: static !important; }
     }
+    .kop-line-thick { border-bottom: 3px solid #000; }
+    .kop-line-thin { border-bottom: 1px solid #000; margin-top: 2px; }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-  <!-- HALAMAN LOGIN -->
-  <div id="loginScreen" class="no-print min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center">
-      <img src="icon.png" alt="Logo SDN Cancung 1" class="w-20 h-20 mx-auto mb-4 object-contain drop-shadow-sm" onerror="this.style.display='none'" />
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">AGENDA SURAT DIGITAL</h1>
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1">SD NEGERI CANCUNG 1 BUBULAN</p>
+  <!-- HALAMAN LOGIN GOOGLE / BELAJAR.ID -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 text-center border border-blue-100">
+      <div class="flex justify-center items-center gap-3 mb-4">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Lambang_Kabupaten_Bojonegoro.png/240px-Lambang_Kabupaten_Bojonegoro.png" alt="Logo Bojonegoro" class="w-14 h-14 object-contain" />
+      </div>
+      <h1 class="text-xl font-bold text-slate-900">Sistem Agenda Surat</h1>
+      <p class="text-sm font-semibold text-blue-800 mt-0.5">SD NEGERI CANCUNG I BUBULAN</p>
+      <p class="text-xs text-slate-500 mt-2 mb-6">
+        Silakan masuk menggunakan akun Google atau akun <strong>belajar.id</strong> yang terdaftar pada Database PTK sekolah.
+      </p>
 
-      <div class="mt-7 text-left">
-        <label for="emailInput" class="block text-xs font-bold text-slate-700 mb-2">Email PTK Terdaftar (Google / belajar.id)</label>
-        <input
-          type="email"
-          id="emailInput"
-          placeholder="contoh: nama@guru.sd.belajar.id"
-          class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition"
-          onkeydown="if(event.key==='Enter') handleLogin()"
-        />
+      <!-- Tombol Resmi Google Identity Services -->
+      <div class="flex justify-center my-4">
+        <div id="g_id_onload"
+             data-client_id="227901807148-drcvc2gm8borb004gu2j8u2lbs2v0eir.apps.googleusercontent.com"
+             data-context="signin"
+             data-ux_mode="popup"
+             data-callback="handleCredentialResponse"
+             data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-shape="rectangular"
+             data-theme="filled_blue"
+             data-text="signin_with"
+             data-size="large"
+             data-logo_alignment="left">
+        </div>
       </div>
 
-      <div id="loginError" class="hidden mt-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-60 text-xs text-left leading-relaxed"></div>
+      <div id="loginStatus" class="mt-4 text-xs text-slate-600 hidden"></div>
+      <div id="loginError" class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs hidden"></div>
 
-      <button
-        id="loginBtn"
-        onclick="handleLogin()"
-        class="mt-5 w-full py-3.5 px-6 rounded-2xl bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2"
-      >
-        <span>Masuk ke Aplikasi</span>
-      </button>
-
-      <p class="mt-6 text-[11px] text-slate-400 leading-relaxed">
-        Hanya akun PTK yang terdaftar di database sekolah yang dapat mengakses aplikasi ini.
-      </p>
+      <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400">
+        Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro
+      </div>
     </div>
   </div>
 
-  <!-- HALAMAN UTAMA APLIKASI -->
-  <div id="appScreen" class="no-print hidden flex-1 flex flex-col">
-    <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img src="icon.png" alt="Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1 object-contain shrink-0" onerror="this.style.display='none'" />
-          <div class="truncate">
-            <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight truncate">AGENDA SURAT</h1>
-            <p class="text-[10px] sm:text-[11px] text-blue-200 font-medium truncate">SD Negeri Cancung 1 Bubulan</p>
+  <!-- APLIKASI UTAMA -->
+  <div id="appScreen" class="hidden pb-20">
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Lambang_Kabupaten_Bojonegoro.png/240px-Lambang_Kabupaten_Bojonegoro.png" alt="Logo" class="w-9 h-9 object-contain bg-white rounded-full p-0.5" />
+          <div>
+            <h1 class="text-sm sm:text-base font-bold leading-tight">AGENDA SURAT DIGITAL</h1>
+            <p class="text-[11px] text-blue-200">SD Negeri Cancung I Bubulan</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <div class="text-right hidden md:block mr-1">
-            <p id="userNameDisplay" class="text-xs font-bold text-white leading-tight">-</p>
-            <p id="userRoleDisplay" class="text-[10px] text-blue-200">-</p>
+        <div class="flex items-center gap-2">
+          <div class="text-right hidden sm:block">
+            <p id="userNameLabel" class="text-xs font-semibold"></p>
+            <p id="userRoleLabel" class="text-[10px] text-blue-200"></p>
           </div>
-          <button onclick="openRekapModal()" title="Rekap & Cetak / Excel" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold transition shadow-sm">
-            📊 Rekap
-          </button>
-          <button onclick="refreshData()" title="Muat Ulang Data" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition text-[11px] sm:text-xs font-semibold">
-            ↻
-          </button>
-          <button onclick="handleLogout()" title="Keluar" class="px-2.5 sm:px-3 py-2 rounded-xl bg-red-500/90 hover:bg-red-600 text-white text-[11px] sm:text-xs font-bold transition">
+          <button onclick="logoutApp()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
             Keluar
           </button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
-      <!-- Statistik -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-[11px] font-semibold text-slate-500">Total Surat</p>
-          <p id="statTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+    <main class="max-w-6xl mx-auto px-4 mt-5 space-y-5">
+      <!-- Ringkasan Statistik & Tombol Aksi -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500">Total Surat</p>
+          <p id="statTotal" class="text-2xl font-bold text-slate-800 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm">
-          <p class="text-[11px] font-semibold text-emerald-700">Surat Masuk</p>
-          <p id="statMasuk" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500">Surat Masuk</p>
+          <p id="statMasuk" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-blue-100 shadow-sm">
-          <p class="text-[11px] font-semibold text-blue-700">Surat Keluar</p>
-          <p id="statKeluar" class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-0.5">0</p>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500">Surat Keluar</p>
+          <p id="statKeluar" class="text-2xl font-bold text-blue-600 mt-1">0</p>
         </div>
-      </div>
-
-      <!-- Toolbar Pencarian, Filter & Tambah -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="text"
-            id="searchInput"
-            oninput="renderList()"
-            placeholder="Cari nomor surat, perihal/judul, atau instansi..."
-            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
-          />
-          <select id="filterJenis" onchange="renderList()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600">
-            <option value="ALL">Semua Jenis</option>
-            <option value="MASUK">Surat Masuk</option>
-            <option value="KELUAR">Surat Keluar</option>
-          </select>
-          <button
-            onclick="openFormModal()"
-            class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-sm transition whitespace-nowrap"
-          >
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-2">
+          <button onclick="openFormModal()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow transition">
             + Tambah Surat
+          </button>
+          <button onclick="openRekapModal()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow transition">
+            Cetak / Rekap
           </button>
         </div>
       </div>
 
-      <!-- Daftar Surat -->
-      <div id="suratContainer" class="space-y-3 pb-10"></div>
+      <!-- Filter & Pencarian -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3">
+        <input id="searchInput" type="text" oninput="renderTable()" placeholder="Cari nomor surat, perihal, atau instansi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="filterJenis" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="ALL">Semua Jenis Surat</option>
+          <option value="MASUK">Surat Masuk</option>
+          <option value="KELUAR">Surat Keluar</option>
+        </select>
+        <button onclick="loadData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg">
+          Muat Ulang
+        </button>
+      </div>
+
+      <!-- Tabel Daftar Surat -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="py-3 px-3">No</th>
+                <th class="py-3 px-3">Jenis</th>
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Nomor Surat</th>
+                <th class="py-3 px-3">Perihal / Judul</th>
+                <th class="py-3 px-3">Instansi</th>
+                <th class="py-3 px-3">Lampiran</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="suratTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tr>
+                <td colspan="8" class="py-8 text-center text-slate-400">Memuat data agenda surat...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </main>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT SURAT -->
-  <div id="formModal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 p-6 my-8">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h2 id="modalTitle" class="text-lg font-extrabold text-slate-900">Catat Agenda Surat</h2>
-        <button onclick="closeFormModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+  <!-- MODAL FORM TAMBAH / EDIT SURAT -->
+  <div id="formModal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl my-8">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h2 id="formModalTitle" class="text-base font-bold text-slate-800">Tambah Agenda Surat</h2>
+        <button onclick="closeFormModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
 
-      <form id="suratForm" onsubmit="handleSaveSurat(event)" class="mt-4 space-y-3.5">
+      <form id="suratForm" onsubmit="submitSurat(event)" class="space-y-3 text-sm">
         <input type="hidden" id="editId" />
         <input type="hidden" id="lampiranExisting" />
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Surat *</label>
-            <select id="fJenis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Surat *</label>
+            <select id="fJenis" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
               <option value="MASUK">SURAT MASUK</option>
               <option value="KELUAR">SURAT KELUAR</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Surat *</label>
-            <input type="date" id="fTanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Surat *</label>
+            <input type="date" id="fTanggal" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat *</label>
-            <input type="text" id="fNomor" required placeholder="421.2/012/412.201.../2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Surat *</label>
+            <input type="text" id="fNomor" required placeholder="Contoh: 421.2/015/412.201/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
-            <select id="fKategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="Dinas">Dinas / Kedinasan</option>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+            <select id="fKategori" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              <option value="Dinas">Dinas</option>
               <option value="Undangan">Undangan</option>
-              <option value="Edaran">Surat Edaran</option>
-              <option value="Tugas">Surat Tugas / SPPD</option>
-              <option value="Keputusan">SK / Keputusan</option>
+              <option value="Edaran">Edaran</option>
+              <option value="SK / Tugas">SK / Surat Tugas</option>
               <option value="Lainnya">Lainnya</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Perihal / Judul Surat *</label>
-          <input type="text" id="fJudul" required placeholder="Contoh: Undangan Rapat Koordinasi KKKS" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Perihal / Judul Surat *</label>
+          <input type="text" id="fJudul" required placeholder="Isi perihal surat..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Asal / Tujuan Instansi *</label>
-          <input type="text" id="fInstansi" required placeholder="Contoh: Dinas Pendidikan Kab. Bojonegoro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Asal / Tujuan Instansi *</label>
+          <input type="text" id="fInstansi" required placeholder="Contoh: Dinas Pendidikan Kab. Bojonegoro" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Disposisi</label>
-          <textarea id="fKeterangan" rows="2" placeholder="Catatan singkat atau disposisi kepala sekolah..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Tambahan</label>
+          <textarea id="fKeterangan" rows="2" placeholder="Catatan opsional..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Foto / Scan Dokumen (Opsional)</label>
-          <input type="file" id="fFile" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
-          <p id="existingFileNote" class="hidden text-[11px] text-emerald-700 mt-1 font-medium"></p>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto / Scan Lampiran (Opsional)</label>
+          <input type="file" id="fLampiran" accept="image/*,application/pdf" class="w-full text-xs border border-slate-300 rounded-lg p-2" />
+          <p id="existingFileInfo" class="text-[11px] text-blue-600 mt-1 hidden"></p>
         </div>
 
-        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
-          <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-md">Simpan Agenda</button>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
+          <button type="submit" id="btnSaveSurat" class="px-5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Simpan Surat</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL REKAP BULANAN & TAHUNAN (EXCEL & CETAK KOP SURAT) -->
-  <div id="rekapModal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-100 p-4 sm:p-6 my-4 max-h-[94vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Rekap Buku Agenda Surat</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500">Filter bulanan/tahunan, kirim Excel, atau cetak PDF</p>
-        </div>
-        <button onclick="closeRekapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0">✕</button>
+  <!-- MODAL REKAP & LAPORAN RESMI -->
+  <div id="rekapModal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl my-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4 no-print">
+        <h2 class="text-base font-bold text-slate-800">Rekap & Laporan Resmi Agenda Surat</h2>
+        <button onclick="closeRekapModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
 
-      <!-- Filter Periode & Jenis -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-3 border-b border-slate-100">
+      <!-- Filter Periode -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4 no-print">
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Periode Rekap</label>
-          <select id="rekapPeriode" onchange="toggleBulanFilter(); updateRekapPreview();" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-            <option value="BULANAN">Rekap Bulanan</option>
-            <option value="TAHUNAN">Rekap Tahunan</option>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Laporan</label>
+          <select id="rPeriode" onchange="toggleBulanSelect(); renderRekapPreview();" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+            <option value="BULANAN">Laporan Bulanan</option>
+            <option value="TAHUNAN">Laporan Tahunan</option>
           </select>
         </div>
-        <div id="bulanFilterWrap">
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Bulan</label>
-          <select id="rekapBulan" onchange="updateRekapPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+        <div id="rBulanWrap">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+          <select id="rBulan" onchange="renderRekapPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
             <option value="01">Januari</option>
             <option value="02">Februari</option>
             <option value="03">Maret</option>
@@ -238,16 +260,20 @@
             <option value="09">September</option>
             <option value="10">Oktober</option>
             <option value="11">November</option>
-            <option value="12">Desember</option>
+            <option value="12" selected>Desember</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Tahun</label>
-          <select id="rekapTahun" onchange="updateRekapPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"></select>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+          <select id="rTahun" onchange="renderRekapPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Surat</label>
-          <select id="rekapJenis" onchange="updateRekapPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Surat</label>
+          <select id="rJenis" onchange="renderRekapPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
             <option value="ALL">Masuk & Keluar</option>
             <option value="MASUK">Surat Masuk Saja</option>
             <option value="KELUAR">Surat Keluar Saja</option>
@@ -255,56 +281,76 @@
         </div>
       </div>
 
-      <!-- Pratinjau Tabel Rekap -->
-      <div class="flex-1 overflow-auto my-3 border border-slate-200 rounded-2xl p-3 bg-slate-50/60">
-        <div id="rekapPreviewContent" class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-slate-900 min-w-[680px]"></div>
+      <!-- Tombol Download Excel & Print PDF -->
+      <div class="flex flex-wrap gap-2 mb-4 no-print">
+        <button onclick="downloadExcelServer()" id="btnExportExcel" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
+          Download Excel (.xlsx)
+        </button>
+        <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
+          Cetak / Simpan PDF
+        </button>
       </div>
 
-      <!-- Tombol Aksi Cetak & Excel -->
-      <div class="pt-3 border-t border-slate-100 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span id="rekapCountLabel" class="text-xs font-bold text-slate-600">0 surat ditemukan</span>
-          <span class="text-[10px] text-slate-400">Geser tabel ke samping untuk melihat semua kolom</span>
+      <!-- AREA DOKUMEN RESMI DENGAN KOP SURAT -->
+      <div id="printArea" class="border border-slate-300 p-5 sm:p-8 bg-white text-black">
+        <!-- Kop Surat -->
+        <div class="flex items-center justify-between gap-3 pb-2">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Lambang_Kabupaten_Bojonegoro.png/240px-Lambang_Kabupaten_Bojonegoro.png" alt="Logo Pemkab" class="w-16 h-16 object-contain" />
+          <div class="text-center flex-1">
+            <p class="text-sm sm:text-base font-bold leading-tight">PEMERINTAH KABUPATEN BOJONEGORO</p>
+            <p class="text-sm sm:text-base font-bold leading-tight">DINAS PENDIDIKAN</p>
+            <p class="text-base sm:text-lg font-extrabold leading-tight">SD NEGERI CANCUNG I BUBULAN</p>
+            <p class="text-[11px] leading-tight mt-0.5">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</p>
+            <p class="text-[11px] leading-tight">Email : admin@sdncancung1.sch.id | Website : sdncancung1.sch.id</p>
+          </div>
+          <div class="w-16 h-16 flex items-center justify-center border border-slate-300 rounded-lg text-[10px] font-bold text-center text-blue-900 p-1">
+            SDN CANCUNG 1
+          </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="exportRekapExcel()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
-            <span>📥 Simpan / Kirim Excel</span>
-          </button>
-          <button onclick="openPrintScreen()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
-            <span>🖨️ Cetak / PDF</span>
-          </button>
+        <div class="kop-line-thick"></div>
+        <div class="kop-line-thin mb-5"></div>
+
+        <!-- Judul Laporan -->
+        <div class="text-center mb-4">
+          <p id="rekapDocTitle" class="text-sm font-bold uppercase underline">BUKU AGENDA SURAT MASUK DAN SURAT KELUAR</p>
+          <p id="rekapDocPeriod" class="text-xs font-semibold uppercase mt-0.5">PERIODE BULAN DESEMBER TAHUN 2026</p>
+        </div>
+
+        <!-- Tabel Rekap -->
+        <table class="w-full border-collapse border border-black text-[11px]">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="border border-black px-2 py-1.5 text-center w-8">No</th>
+              <th class="border border-black px-2 py-1.5 text-center w-16">Jenis</th>
+              <th class="border border-black px-2 py-1.5 text-center w-24">Tanggal</th>
+              <th class="border border-black px-2 py-1.5 text-left">Nomor Surat</th>
+              <th class="border border-black px-2 py-1.5 text-left">Perihal / Judul Surat</th>
+              <th class="border border-black px-2 py-1.5 text-left">Asal / Tujuan</th>
+              <th class="border border-black px-2 py-1.5 text-left">Ket.</th>
+            </tr>
+          </thead>
+          <tbody id="rekapTableBody"></tbody>
+        </table>
+
+        <!-- Blok Tanda Tangan Kepala Sekolah -->
+        <div class="flex justify-end mt-8 text-xs">
+          <div class="w-64">
+            <p id="rekapSignDate">Cancung, 11 Desember 2026</p>
+            <p>Kepala SD Negeri Cancung 1 Bubulan</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline">IDHE NOVIAN, S.Pd.</p>
+            <p>NIP. 19781115 201406 1 003</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- LAYAR KHUSUS CETAK / SIMPAN PDF (RAMAH ANDROID & DESKTOP) -->
-  <div id="printScreen" class="hidden fixed inset-0 z-50 bg-white overflow-auto flex flex-col">
-    <div class="no-print sticky top-0 z-10 bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-md">
-      <button onclick="closePrintScreen()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">
-        ← Kembali
-      </button>
-      <div class="flex items-center gap-2">
-        <button onclick="triggerNativePrint()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold shadow">
-          🖨️ Cetak / Simpan PDF
-        </button>
-        <button onclick="openInChromeBrowser()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
-          🌐 Buka Chrome
-        </button>
-      </div>
-    </div>
-    <div id="printHelpBanner" class="no-print bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-[11px] text-amber-900 leading-relaxed">
-      <strong>Tips Simpan PDF di HP Android:</strong> Ketuk tombol <strong>Cetak / Simpan PDF</strong> di atas lalu pilih <em>Simpan sebagai PDF</em>. Jika memakai APK dan dialog cetak tidak muncul, ketuk <strong>Buka Chrome</strong> lalu ketuk ikon titik tiga (⋮) &gt; <strong>Bagikan</strong> &gt; <strong>Cetak</strong>.
-    </div>
-    <div id="printArea" class="p-4 sm:p-8 bg-white text-black flex-1 overflow-auto"></div>
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg text-center max-w-[90vw]"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyKPx6WKSsywoJRNbffXUzWEk7bJVGTpe33X11JRQHMMDRCX9IdkVkbX1Qg2GJPtsLv/exec";
+    // TEMPEL URL WEB APP APPS SCRIPT ANDA DI BAWAH INI:
+    const API_URL = "TEMPEL_URL_WEB_APP_APPS_SCRIPT_ANDA_DISINI";
 
+    let googleIdToken = sessionStorage.getItem("sdnc1_id_token") || "";
     let currentUser = null;
     let allSurat = [];
 
@@ -314,202 +360,159 @@
       "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
     };
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
-      const savedEmail = localStorage.getItem("agenda_surat_email");
-      if (savedEmail) {
-        document.getElementById("emailInput").value = savedEmail;
-        handleLogin(true);
+      const today = new Date();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const yyyy = String(today.getFullYear());
+      if (document.getElementById("rBulan")) document.getElementById("rBulan").value = mm;
+      if (document.getElementById("rTahun")) document.getElementById("rTahun").value = yyyy;
+
+      if (googleIdToken) {
+        verifyAndLoad(googleIdToken);
       }
     });
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3500);
+    function handleCredentialResponse(response) {
+      if (!response || !response.credential) return;
+      googleIdToken = response.credential;
+      sessionStorage.setItem("sdnc1_id_token", googleIdToken);
+      verifyAndLoad(googleIdToken);
     }
 
-    async function handleLogin(isAuto = false) {
-      const email = document.getElementById("emailInput").value.trim().toLowerCase();
-      const errBox = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
-
-      errBox.classList.add("hidden");
-      if (!email) {
-        errBox.textContent = "Silakan masukkan alamat email PTK Anda terlebih dahulu.";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Memverifikasi akun...";
+    async function verifyAndLoad(token) {
+      const statusEl = document.getElementById("loginStatus");
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      statusEl.textContent = "Memverifikasi akun Google dengan Database PTK...";
+      statusEl.classList.remove("hidden");
 
       try {
-        const res = await fetch(`${API_URL}?email=${encodeURIComponent(email)}`);
-        const text = await res.text();
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error("Respon server bukan JSON valid. Pastikan Apps Script sudah di-deploy dengan akses 'Siapa saja'.");
-        }
+        const res = await fetch(`${API_URL}?token=${encodeURIComponent(token)}`);
+        const json = await res.json();
 
         if (!json.ok) {
-          throw new Error(json.error || "Email tidak terdaftar.");
+          sessionStorage.removeItem("sdnc1_id_token");
+          statusEl.classList.add("hidden");
+          errEl.textContent = json.error || "Gagal memverifikasi akun.";
+          errEl.classList.remove("hidden");
+          return;
         }
 
         currentUser = json.data.user;
         allSurat = json.data.suratList || [];
-        localStorage.setItem("agenda_surat_email", email);
 
-        document.getElementById("userNameDisplay").textContent = currentUser.nama;
-        document.getElementById("userRoleDisplay").textContent = currentUser.role;
+        document.getElementById("userNameLabel").textContent = currentUser.nama;
+        document.getElementById("userRoleLabel").textContent = `${currentUser.role} (${currentUser.email})`;
+
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
-
         updateStats();
-        renderList();
-        if (!isAuto) showToast("Selamat datang, " + currentUser.nama);
+        renderTable();
       } catch (err) {
-        localStorage.removeItem("agenda_surat_email");
-        errBox.textContent = err.message;
-        errBox.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Masuk ke Aplikasi";
+        statusEl.classList.add("hidden");
+        errEl.textContent = "Koneksi gagal: " + err.message;
+        errEl.classList.remove("hidden");
       }
     }
 
-    function handleLogout() {
-      localStorage.removeItem("agenda_surat_email");
+    function logoutApp() {
+      sessionStorage.removeItem("sdnc1_id_token");
+      googleIdToken = "";
       currentUser = null;
-      allSurat = [];
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
+      location.reload();
     }
 
-    async function refreshData() {
-      if (!currentUser) return;
-      showToast("Menyinkronkan data...");
-      try {
-        const res = await fetch(`${API_URL}?email=${encodeURIComponent(currentUser.email)}`);
-        const json = await res.json();
-        if (json.ok) {
-          allSurat = json.data.suratList || [];
-          updateStats();
-          renderList();
-          showToast("Data berhasil diperbarui");
-        }
-      } catch (e) {
-        showToast("Gagal menyinkronkan data");
-      }
+    async function loadData() {
+      if (!googleIdToken) return;
+      await verifyAndLoad(googleIdToken);
     }
 
     function updateStats() {
+      const total = allSurat.length;
       const masuk = allSurat.filter(s => s.jenis === "MASUK").length;
       const keluar = allSurat.filter(s => s.jenis === "KELUAR").length;
-      document.getElementById("statTotal").textContent = allSurat.length;
+      document.getElementById("statTotal").textContent = total;
       document.getElementById("statMasuk").textContent = masuk;
       document.getElementById("statKeluar").textContent = keluar;
     }
 
-    function renderList() {
-      const container = document.getElementById("suratContainer");
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    function renderTable() {
+      const tbody = document.getElementById("suratTableBody");
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const jenisFilter = document.getElementById("filterJenis").value;
 
       const filtered = allSurat.filter(item => {
         const matchJenis = jenisFilter === "ALL" || item.jenis === jenisFilter;
-        const matchQuery = !q ||
-          (item.nomor || "").toLowerCase().includes(q) ||
-          (item.judul || "").toLowerCase().includes(q) ||
-          (item.instansi || "").toLowerCase().includes(q) ||
-          (item.keterangan || "").toLowerCase().includes(q);
-        return matchJenis && matchQuery;
+        const matchText = !q ||
+          item.nomor.toLowerCase().includes(q) ||
+          item.judul.toLowerCase().includes(q) ||
+          item.instansi.toLowerCase().includes(q) ||
+          item.penginput.toLowerCase().includes(q);
+        return matchJenis && matchText;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200/80">
-            <p class="text-sm font-bold text-slate-600">Belum ada data surat yang sesuai</p>
-            <p class="text-xs text-slate-400 mt-1">Klik tombol "+ Tambah Surat" untuk mencatat agenda baru.</p>
-          </div>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data surat yang sesuai.</td></tr>`;
         return;
       }
 
-      const isAdmin = currentUser && (
-        currentUser.role === "Operator Sekolah" ||
-        currentUser.role === "Kepala Sekolah"
-      );
+      const isAdmin = currentUser && (currentUser.role === "Operator Sekolah" || currentUser.role === "Kepala Sekolah");
 
-      container.innerHTML = filtered.map(item => {
-        const isMasuk = item.jenis === "MASUK";
-        const badgeClass = isMasuk
-          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-          : "bg-blue-50 text-blue-700 border-blue-200";
-        const canEdit = isAdmin || (currentUser && (item.emailPenginput || "").toLowerCase() === currentUser.email);
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const badge = item.jenis === "MASUK"
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">MASUK</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">KELUAR</span>`;
+
+        const lampiranBtn = item.lampiran
+          ? `<a href="${item.lampiran}" target="_blank" class="text-blue-600 underline text-xs font-medium">Lihat File</a>`
+          : `<span class="text-slate-400 text-xs">-</span>`;
+
+        const canEdit = isAdmin || (currentUser && item.emailPenginput.toLowerCase() === currentUser.email.toLowerCase());
+        const actionBtns = canEdit
+          ? `<button onclick="editSurat('${item.id}')" class="text-amber-600 hover:underline text-xs font-semibold mr-2">Edit</button>
+             <button onclick="deleteSuratItem('${item.id}')" class="text-red-600 hover:underline text-xs font-semibold">Hapus</button>`
+          : `<span class="text-slate-300 text-xs">Terkunci</span>`;
 
         return `
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-white">
-                  #${escapeHtml(item.id)}
-                </span>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${badgeClass}">
-                  ${isMasuk ? "SURAT MASUK" : "SURAT KELUAR"}
-                </span>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600">
-                  ${escapeHtml(item.kategori || "Dinas")}
-                </span>
-              </div>
-              <span class="text-xs font-bold text-slate-500">${escapeHtml(item.tanggal)}</span>
-            </div>
-
-            <h3 class="text-base font-extrabold text-slate-900 mt-2.5 leading-snug">${escapeHtml(item.judul)}</h3>
-            <p class="text-xs font-semibold text-indigo-700 mt-1">No: ${escapeHtml(item.nomor)}</p>
-            <p class="text-xs text-slate-600 mt-1">
-              <span class="font-semibold">${isMasuk ? "Dari:" : "Kepada:"}</span> ${escapeHtml(item.instansi)}
-            </p>
-            ${item.keterangan ? `<p class="text-xs text-slate-500 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${escapeHtml(item.keterangan)}</p>` : ""}
-
-            <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-400">Dicatat oleh: <strong class="text-slate-600">${escapeHtml(item.penginput || "-")}</strong></span>
-              <div class="flex items-center gap-2">
-                ${item.lampiran ? `<a href="${encodeURI(item.lampiran)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">Lihat Lampiran</a>` : ""}
-                ${canEdit ? `
-                  <button onclick="openEditModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Edit</button>
-                  <button onclick="handleDeleteSurat('${item.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">Hapus</button>
-                ` : ""}
-              </div>
-            </div>
-          </div>
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-medium">${idx + 1}</td>
+            <td class="py-3 px-3">${badge}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${item.tanggal}</td>
+            <td class="py-3 px-3 font-medium text-slate-800">${item.nomor}</td>
+            <td class="py-3 px-3">
+              <div class="font-medium text-slate-900">${item.judul}</div>
+              <div class="text-[11px] text-slate-400">Oleh: ${item.penginput}</div>
+            </td>
+            <td class="py-3 px-3">${item.instansi}</td>
+            <td class="py-3 px-3">${lampiranBtn}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${actionBtns}</td>
+          </tr>
         `;
       }).join("");
     }
 
     function openFormModal() {
+      document.getElementById("formModalTitle").textContent = "Tambah Agenda Surat";
       document.getElementById("suratForm").reset();
       document.getElementById("editId").value = "";
       document.getElementById("lampiranExisting").value = "";
-      document.getElementById("existingFileNote").classList.add("hidden");
-      document.getElementById("modalTitle").textContent = "Catat Agenda Surat Baru";
+      document.getElementById("existingFileInfo").classList.add("hidden");
       document.getElementById("fTanggal").value = new Date().toISOString().split("T")[0];
       document.getElementById("formModal").classList.remove("hidden");
+      document.getElementById("formModal").classList.add("flex");
     }
 
-    function openEditModal(id) {
+    function closeFormModal() {
+      document.getElementById("formModal").classList.add("hidden");
+      document.getElementById("formModal").classList.remove("flex");
+    }
+
+    function editSurat(id) {
       const item = allSurat.find(s => String(s.id) === String(id));
       if (!item) return;
-      document.getElementById("suratForm").reset();
+
+      document.getElementById("formModalTitle").textContent = "Edit Agenda Surat";
       document.getElementById("editId").value = item.id;
-      document.getElementById("lampiranExisting").value = item.lampiran || "";
       document.getElementById("fJenis").value = item.jenis;
       document.getElementById("fTanggal").value = item.tanggal;
       document.getElementById("fNomor").value = item.nomor;
@@ -517,49 +520,46 @@
       document.getElementById("fJudul").value = item.judul;
       document.getElementById("fInstansi").value = item.instansi;
       document.getElementById("fKeterangan").value = item.keterangan || "";
+      document.getElementById("lampiranExisting").value = item.lampiran || "";
 
-      const note = document.getElementById("existingFileNote");
+      const infoEl = document.getElementById("existingFileInfo");
       if (item.lampiran) {
-        note.textContent = "✓ Sudah ada lampiran tersimpan (biarkan kosong jika tidak ingin mengganti).";
-        note.classList.remove("hidden");
+        infoEl.textContent = "Lampiran tersimpan: ada (biarkan kosong jika tidak diganti)";
+        infoEl.classList.remove("hidden");
       } else {
-        note.classList.add("hidden");
+        infoEl.classList.add("hidden");
       }
 
-      document.getElementById("modalTitle").textContent = "Edit Agenda Surat #" + item.id;
       document.getElementById("formModal").classList.remove("hidden");
-    }
-
-    function closeFormModal() {
-      document.getElementById("formModal").classList.add("hidden");
+      document.getElementById("formModal").classList.add("flex");
     }
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onload = () => {
+          const base64 = reader.result.split(",")[1];
+          resolve({ base64, mime: file.type });
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    async function handleSaveSurat(e) {
+    async function submitSurat(e) {
       e.preventDefault();
-      if (!currentUser) return;
-
-      const btn = document.getElementById("saveBtn");
+      const btn = document.getElementById("btnSaveSurat");
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
 
       try {
-        const fileInput = document.getElementById("fFile");
         let lampiranBase64 = "";
         let lampiranMime = "";
-
+        const fileInput = document.getElementById("fLampiran");
         if (fileInput.files && fileInput.files[0]) {
-          const file = fileInput.files[0];
-          lampiranBase64 = await fileToBase64(file);
-          lampiranMime = file.type;
+          const converted = await fileToBase64(fileInput.files[0]);
+          lampiranBase64 = converted.base64;
+          lampiranMime = converted.mime;
         }
 
         const payload = {
@@ -578,295 +578,147 @@
 
         const res = await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({
-            action: "save",
-            email: currentUser.email,
-            payload
-          })
+          body: JSON.stringify({ action: "save", token: googleIdToken, payload })
         });
-
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Gagal menyimpan data.");
 
-        allSurat = json.data.suratList || [];
-        updateStats();
-        renderList();
-        closeFormModal();
-        showToast("Agenda surat berhasil disimpan!");
+        if (!json.ok) {
+          alert(json.error || "Gagal menyimpan surat.");
+        } else {
+          allSurat = json.data.suratList || [];
+          updateStats();
+          renderTable();
+          closeFormModal();
+        }
       } catch (err) {
-        alert("Gagal menyimpan: " + err.message);
+        alert("Terjadi kesalahan: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Simpan Agenda";
+        btn.textContent = "Simpan Surat";
       }
     }
 
-    async function handleDeleteSurat(id) {
-      if (!confirm("Yakin ingin menghapus catatan surat ini?")) return;
-      showToast("Menghapus surat...");
+    async function deleteSuratItem(id) {
+      if (!confirm("Yakin ingin menghapus data surat ini?")) return;
       try {
         const res = await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({
-            action: "delete",
-            email: currentUser.email,
-            id
-          })
+          body: JSON.stringify({ action: "delete", token: googleIdToken, id })
         });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Gagal menghapus.");
-        allSurat = json.data.suratList || [];
-        updateStats();
-        renderList();
-        showToast("Surat berhasil dihapus.");
+        if (!json.ok) {
+          alert(json.error || "Gagal menghapus surat.");
+        } else {
+          allSurat = json.data.suratList || [];
+          updateStats();
+          renderTable();
+        }
       } catch (err) {
-        alert(err.message);
+        alert("Gagal menghapus: " + err.message);
       }
     }
 
-    // ==========================================
-    // FITUR REKAP BULANAN & TAHUNAN (ANDROID & PC)
-    // ==========================================
     function openRekapModal() {
-      const now = new Date();
-      const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
-      const currentYear = String(now.getFullYear());
-
-      const yearsSet = new Set([currentYear]);
-      allSurat.forEach(s => {
-        if (s.tanggal && s.tanggal.length >= 4) {
-          yearsSet.add(s.tanggal.substring(0, 4));
-        }
-      });
-
-      const tahunSelect = document.getElementById("rekapTahun");
-      tahunSelect.innerHTML = Array.from(yearsSet)
-        .sort((a, b) => b.localeCompare(a))
-        .map(y => `<option value="${y}">${y}</option>`)
-        .join("");
-
-      document.getElementById("rekapBulan").value = currentMonth;
-      document.getElementById("rekapTahun").value = currentYear;
-      toggleBulanFilter();
-      updateRekapPreview();
+      renderRekapPreview();
       document.getElementById("rekapModal").classList.remove("hidden");
+      document.getElementById("rekapModal").classList.add("flex");
     }
 
     function closeRekapModal() {
       document.getElementById("rekapModal").classList.add("hidden");
+      document.getElementById("rekapModal").classList.remove("flex");
     }
 
-    function toggleBulanFilter() {
-      const periode = document.getElementById("rekapPeriode").value;
-      document.getElementById("bulanFilterWrap").style.display = periode === "BULANAN" ? "block" : "none";
+    function toggleBulanSelect() {
+      const periode = document.getElementById("rPeriode").value;
+      document.getElementById("rBulanWrap").style.display = periode === "BULANAN" ? "block" : "none";
     }
 
-    function getFilteredRekapData() {
-      const periode = document.getElementById("rekapPeriode").value;
-      const bulan = document.getElementById("rekapBulan").value;
-      const tahun = document.getElementById("rekapTahun").value;
-      const jenis = document.getElementById("rekapJenis").value;
-
-      return [...allSurat]
-        .sort((a, b) => Number(a.id) - Number(b.id))
-        .filter(item => {
-          const tgl = item.tanggal || "";
-          const matchTahun = tgl.startsWith(tahun);
-          const matchBulan = periode === "TAHUNAN" || tgl.substring(5, 7) === bulan;
-          const matchJenis = jenis === "ALL" || item.jenis === jenis;
-          return matchTahun && matchBulan && matchJenis;
-        });
-    }
-
-    function buildKopSuratHtml(isExcel = false) {
-      const periode = document.getElementById("rekapPeriode").value;
-      const bulan = document.getElementById("rekapBulan").value;
-      const tahun = document.getElementById("rekapTahun").value;
-      const jenis = document.getElementById("rekapJenis").value;
+    function renderRekapPreview() {
+      const periode = document.getElementById("rPeriode").value;
+      const bulan = document.getElementById("rBulan").value;
+      const tahun = document.getElementById("rTahun").value;
+      const jenis = document.getElementById("rJenis").value;
 
       const labelJenis = jenis === "MASUK"
-        ? "SURAT MASUK"
+        ? "BUKU AGENDA SURAT MASUK"
         : jenis === "KELUAR"
-          ? "SURAT KELUAR"
-          : "SURAT MASUK DAN SURAT KELUAR";
+          ? "BUKU AGENDA SURAT KELUAR"
+          : "BUKU AGENDA SURAT MASUK DAN SURAT KELUAR";
 
-      const labelPeriode = periode === "BULANAN"
-        ? `BULAN ${NAMA_BULAN[bulan].toUpperCase()} TAHUN ${tahun}`
-        : `TAHUN ${tahun}`;
+      const labelPeriod = periode === "BULANAN"
+        ? `PERIODE BULAN ${NAMA_BULAN[bulan].toUpperCase()} TAHUN ${tahun}`
+        : `PERIODE TAHUN ${tahun}`;
 
-      const logoPemkabUrl = new URL("logo-bojonegoro.png", window.location.href).href;
-      const logoSekolahUrl = new URL("icon.png", window.location.href).href;
+      document.getElementById("rekapDocTitle").textContent = labelJenis;
+      document.getElementById("rekapDocPeriod").textContent = labelPeriod;
 
-      return `
-        <table style="width:100%; border-collapse:collapse; border-bottom:3px double #000; margin-bottom:12px;">
-          <tr>
-            <td style="width:80px; text-align:center; vertical-align:middle; padding-bottom:8px;">
-              ${isExcel ? "" : `<img src="${logoPemkabUrl}" alt="Logo Pemkab Bojonegoro" style="width:65px; height:65px; object-fit:contain;" onerror="this.style.display='none'" />`}
-            </td>
-            <td style="text-align:center; vertical-align:middle; padding-bottom:8px; line-height:1.3;">
-              <div style="font-size:13pt; font-weight:bold; letter-spacing:0.5px;">PEMERINTAH KABUPATEN BOJONEGORO</div>
-              <div style="font-size:13pt; font-weight:bold; letter-spacing:0.5px;">DINAS PENDIDIKAN</div>
-              <div style="font-size:15pt; font-weight:800; letter-spacing:0.5px;">SD NEGERI CANCUNG I BUBULAN</div>
-              <div style="font-size:9.5pt;">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</div>
-              <div style="font-size:9pt;">Email : admin@sdncancung1.sch.id | Website : www.sdncancung1.sch.id</div>
-            </td>
-            <td style="width:80px; text-align:center; vertical-align:middle; padding-bottom:8px;">
-              ${isExcel ? "" : `<img src="${logoSekolahUrl}" alt="Logo SDN Cancung 1" style="width:65px; height:65px; object-fit:contain;" onerror="this.style.display='none'" />`}
-            </td>
-          </tr>
-        </table>
-        <div style="text-align:center; margin:12px 0 14px 0;">
-          <div style="font-size:12pt; font-weight:bold; text-decoration:underline;">BUKU AGENDA ${labelJenis}</div>
-          <div style="font-size:10.5pt; font-weight:bold; margin-top:2px;">PERIODE ${labelPeriode}</div>
-        </div>
-      `;
-    }
+      const now = new Date();
+      const tglIndo = `${now.getDate()} ${NAMA_BULAN[String(now.getMonth() + 1).padStart(2, "0")]} ${now.getFullYear()}`;
+      document.getElementById("rekapSignDate").textContent = `Cancung, ${tglIndo}`;
 
-    function buildRekapTableHtml(data, isExcel = false) {
-      const todayStr = new Date().toLocaleDateString("id-ID", {
-        day: "numeric", month: "long", year: "numeric"
+      const chronological = [...allSurat].reverse();
+      const filtered = chronological.filter(item => {
+        const tgl = String(item.tanggal || "");
+        const matchTahun = tgl.startsWith(tahun);
+        const matchBulan = periode === "TAHUNAN" || tgl.substring(5, 7) === bulan;
+        const matchJenis = jenis === "ALL" || item.jenis === jenis;
+        return matchTahun && matchBulan && matchJenis;
       });
 
-      const rowsHtml = data.length === 0
-        ? `<tr><td colspan="8" style="border:1px solid #000; padding:12px; text-align:center;">Tidak ada data surat pada periode ini.</td></tr>`
-        : data.map((item, idx) => `
-          <tr>
-            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top;">${idx + 1}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top;">${escapeHtml(item.jenis)}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top; white-space:nowrap;">${escapeHtml(item.tanggal)}</td>
-            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.nomor)}</td>
-            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.judul)}</td>
-            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.instansi)}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top;">${escapeHtml(item.kategori)}</td>
-            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.keterangan || "-")}</td>
-          </tr>
-        `).join("");
-
-      return `
-        ${buildKopSuratHtml(isExcel)}
-        <table style="width:100%; border-collapse:collapse; font-size:9.5pt;">
-          <thead>
-            <tr style="background-color:#e2e8f0; font-weight:bold;">
-              <th style="border:1px solid #000; padding:7px; text-align:center; width:35px;">No</th>
-              <th style="border:1px solid #000; padding:7px; text-align:center; width:70px;">Jenis</th>
-              <th style="border:1px solid #000; padding:7px; text-align:center; width:85px;">Tanggal</th>
-              <th style="border:1px solid #000; padding:7px; text-align:left;">Nomor Surat</th>
-              <th style="border:1px solid #000; padding:7px; text-align:left;">Perihal / Judul Surat</th>
-              <th style="border:1px solid #000; padding:7px; text-align:left;">Asal / Tujuan Instansi</th>
-              <th style="border:1px solid #000; padding:7px; text-align:center; width:80px;">Kategori</th>
-              <th style="border:1px solid #000; padding:7px; text-align:left;">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
-
-        <table style="width:100%; border-collapse:collapse; margin-top:24px; font-size:10pt;">
-          <tr>
-            <td style="width:62%;"></td>
-            <td style="width:38%; text-align:left; line-height:1.4;">
-              <div>Cancung, ${todayStr}</div>
-              <div>Kepala SD Negeri Cancung 1 Bubulan</div>
-              <div style="height:58px;"></div>
-              <div style="font-weight:bold; text-decoration:underline;">IDHE NOVIAN, S.Pd.</div>
-              <div>NIP. 19781115 201406 1 003</div>
-            </td>
-          </tr>
-        </table>
-      `;
-    }
-
-    function updateRekapPreview() {
-      const data = getFilteredRekapData();
-      document.getElementById("rekapCountLabel").textContent = `${data.length} surat ditemukan`;
-      document.getElementById("rekapPreviewContent").innerHTML = buildRekapTableHtml(data, false);
-    }
-
-    function openPrintScreen() {
-      const data = getFilteredRekapData();
-      document.getElementById("printArea").innerHTML = buildRekapTableHtml(data, false);
-      document.getElementById("rekapModal").classList.add("hidden");
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("printScreen").classList.remove("hidden");
-      setTimeout(() => {
-        try { window.print(); } catch (e) {}
-      }, 300);
-    }
-
-    function closePrintScreen() {
-      document.getElementById("printScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      document.getElementById("rekapModal").classList.remove("hidden");
-    }
-
-    function triggerNativePrint() {
-      try {
-        window.print();
-      } catch (e) {
-        alert("Gunakan tombol 'Buka Chrome' di sebelah kanan untuk mencetak atau menyimpan ke PDF.");
+      const tbody = document.getElementById("rekapTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="border border-black px-2 py-4 text-center italic">Tidak ada data surat pada periode ini.</td></tr>`;
+        return;
       }
+
+      tbody.innerHTML = filtered.map((item, i) => `
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">${i + 1}</td>
+          <td class="border border-black px-2 py-1 text-center">${item.jenis}</td>
+          <td class="border border-black px-2 py-1 text-center whitespace-nowrap">${item.tanggal}</td>
+          <td class="border border-black px-2 py-1">${item.nomor}</td>
+          <td class="border border-black px-2 py-1">${item.judul}</td>
+          <td class="border border-black px-2 py-1">${item.instansi}</td>
+          <td class="border border-black px-2 py-1">${item.keterangan || "-"}</td>
+        </tr>
+      `).join("");
     }
 
-    function openInChromeBrowser() {
-      const url = window.location.href;
-      if (navigator.share) {
-        navigator.share({
-          title: "Rekap Agenda Surat SDN Cancung 1",
-          url: url
-        }).catch(() => {});
-      } else {
-        window.open(url, "_blank");
-      }
-    }
+    async function downloadExcelServer() {
+      const btn = document.getElementById("btnExportExcel");
+      btn.disabled = true;
+      btn.textContent = "Menyiapkan file Excel...";
 
-    async function exportRekapExcel() {
-      const data = getFilteredRekapData();
-      const periode = document.getElementById("rekapPeriode").value;
-      const bulan = document.getElementById("rekapBulan").value;
-      const tahun = document.getElementById("rekapTahun").value;
-
-      const fileSuffix = periode === "BULANAN" ? `Bulan_${NAMA_BULAN[bulan]}_${tahun}` : `Tahun_${tahun}`;
-      const fileName = `Rekap_Agenda_Surat_SDNC1_${fileSuffix}.xls`;
-      const htmlContent = `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body>${buildRekapTableHtml(data, true)}</body></html>`;
-
-      // 1. Coba Web Share File (Sangat efektif di Android PWA & WebView untuk langsung simpan ke Drive/WA/File Manager)
       try {
-        const file = new File([htmlContent], fileName, { type: "application/vnd.ms-excel" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: fileName
-          });
-          showToast("Silakan pilih aplikasi tujuan untuk menyimpan/mengirim Excel.");
-          return;
+        const periode = document.getElementById("rPeriode").value;
+        const bulan = document.getElementById("rBulan").value;
+        const tahun = document.getElementById("rTahun").value;
+        const jenis = document.getElementById("rJenis").value;
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "exportExcel",
+            token: googleIdToken,
+            periode,
+            bulan,
+            tahun,
+            jenis
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          alert(json.error || "Gagal membuat file Excel.");
+        } else {
+          window.open(json.data.downloadUrl, "_blank");
         }
       } catch (err) {
-        if (err && err.name === "AbortError") return;
+        alert("Gagal ekspor Excel: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Download Excel (.xlsx)";
       }
-
-      // 2. Fallback Data URI Base64 (Kompatibel lebih luas di WebView Android dibanding blob:)
-      try {
-        const base64 = btoa(unescape(encodeURIComponent(htmlContent)));
-        const dataUri = "data:application/vnd.ms-excel;base64," + base64;
-        const a = document.createElement("a");
-        a.href = dataUri;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast("Mengunduh " + fileName + " — cek folder Download HP Anda.");
-      } catch (e) {
-        alert("Gagal mengekspor Excel di mode APK. Silakan buka URL aplikasi melalui Google Chrome.");
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
   </script>
 </body>

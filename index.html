@@ -646,7 +646,6 @@
       const tahun = document.getElementById("rekapTahun").value;
       const jenis = document.getElementById("rekapJenis").value;
 
-      // Urutkan kronologis dari nomor urut terkecil ke terbesar untuk buku agenda
       return [...allSurat]
         .sort((a, b) => Number(a.id) - Number(b.id))
         .filter(item => {
@@ -674,13 +673,14 @@
         ? `BULAN ${NAMA_BULAN[bulan].toUpperCase()} TAHUN ${tahun}`
         : `TAHUN ${tahun}`;
 
-      const logoAbsUrl = new URL("icon.png", window.location.href).href;
+      const logoPemkabUrl = new URL("logo-bojonegoro.png", window.location.href).href;
+      const logoSekolahUrl = new URL("icon.png", window.location.href).href;
 
       return `
         <table style="width:100%; border-collapse:collapse; border-bottom:3px double #000; margin-bottom:12px;">
           <tr>
-            <td style="width:75px; text-align:center; vertical-align:middle; padding-bottom:8px;">
-              ${isExcel ? "" : `<img src="${logoAbsUrl}" alt="Logo" style="width:65px; height:65px; object-fit:contain;" />`}
+            <td style="width:80px; text-align:center; vertical-align:middle; padding-bottom:8px;">
+              ${isExcel ? "" : `<img src="${logoPemkabUrl}" alt="Logo Pemkab Bojonegoro" style="width:65px; height:65px; object-fit:contain;" onerror="this.style.display='none'" />`}
             </td>
             <td style="text-align:center; vertical-align:middle; padding-bottom:8px; line-height:1.3;">
               <div style="font-size:13pt; font-weight:bold; letter-spacing:0.5px;">PEMERINTAH KABUPATEN BOJONEGORO</div>
@@ -689,7 +689,9 @@
               <div style="font-size:9.5pt;">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</div>
               <div style="font-size:9pt;">Email : admin@sdncancung1.sch.id | Website : www.sdncancung1.sch.id</div>
             </td>
-            <td style="width:75px;"></td>
+            <td style="width:80px; text-align:center; vertical-align:middle; padding-bottom:8px;">
+              ${isExcel ? "" : `<img src="${logoSekolahUrl}" alt="Logo SDN Cancung 1" style="width:65px; height:65px; object-fit:contain;" onerror="this.style.display='none'" />`}
+            </td>
           </tr>
         </table>
         <div style="text-align:center; margin:12px 0 14px 0;">

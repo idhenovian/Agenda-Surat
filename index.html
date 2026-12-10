@@ -77,16 +77,16 @@
     <!-- Header -->
     <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-white text-blue-900 flex items-center justify-center font-extrabold text-xs shadow">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-lg bg-white text-blue-900 flex items-center justify-center font-extrabold text-xs shadow">
             SDN
           </div>
-          <div>
-            <h1 class="text-sm sm:text-base font-bold leading-tight">AGENDA SURAT DIGITAL</h1>
-            <p class="text-[11px] text-blue-200">SD Negeri Cancung I Bubulan</p>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">AGENDA SURAT DIGITAL</h1>
+            <p class="text-[11px] text-blue-200 truncate">SD Negeri Cancung I Bubulan</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3 shrink-0">
           <div class="text-right hidden sm:block">
             <p id="userNameLabel" class="text-xs font-semibold"></p>
             <p id="userRoleLabel" class="text-[10px] text-blue-200"></p>
@@ -96,22 +96,31 @@
           </button>
         </div>
       </div>
+
+      <!-- Bar Identitas User Khusus Layar HP -->
+      <div class="sm:hidden bg-blue-950/90 border-t border-blue-800 px-4 py-1.5 flex items-center justify-between text-[11px]">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="mobileUserName" class="font-semibold text-white truncate"></span>
+        </div>
+        <span id="mobileUserRole" class="text-blue-200 shrink-0 ml-2"></span>
+      </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 mt-5 space-y-5">
+    <main class="max-w-6xl mx-auto px-4 mt-4 space-y-4">
       <!-- Ringkasan Statistik & Tombol Aksi -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500">Total Surat</p>
-          <p id="statTotal" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+          <p id="statTotal" class="text-2xl font-bold text-slate-800 mt-0.5">0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500">Surat Masuk</p>
-          <p id="statMasuk" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+          <p id="statMasuk" class="text-2xl font-bold text-emerald-600 mt-0.5">0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500">Surat Keluar</p>
-          <p id="statKeluar" class="text-2xl font-bold text-blue-600 mt-1">0</p>
+          <p id="statKeluar" class="text-2xl font-bold text-blue-600 mt-0.5">0</p>
         </div>
         <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-2">
           <button onclick="openFormModal()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow transition">
@@ -124,20 +133,29 @@
       </div>
 
       <!-- Filter & Pencarian -->
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3">
-        <input id="searchInput" type="text" oninput="renderTable()" placeholder="Cari nomor surat, perihal, atau instansi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <select id="filterJenis" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="ALL">Semua Jenis Surat</option>
-          <option value="MASUK">Surat Masuk</option>
-          <option value="KELUAR">Surat Keluar</option>
-        </select>
-        <button onclick="loadData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg">
-          Muat Ulang
-        </button>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-2.5">
+        <input id="searchInput" type="text" oninput="renderData()" placeholder="Cari nomor surat, perihal, atau instansi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="flex gap-2">
+          <select id="filterJenis" onchange="renderData()" class="flex-1 sm:w-44 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ALL">Semua Jenis Surat</option>
+            <option value="MASUK">Surat Masuk</option>
+            <option value="KELUAR">Surat Keluar</option>
+          </select>
+          <button onclick="loadData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg shrink-0">
+            Muat Ulang
+          </button>
+        </div>
       </div>
 
-      <!-- Tabel Daftar Surat -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <!-- TAMPILAN KARTU RESPONSIF UNTUK HP (TANPA GESER SAMPING) -->
+      <div id="suratCardList" class="md:hidden space-y-3">
+        <div class="bg-white p-6 rounded-xl text-center text-slate-400 text-sm border border-slate-200">
+          Memuat data agenda surat...
+        </div>
+      </div>
+
+      <!-- TAMPILAN TABEL LENGKAP UNTUK LAYAR BESAR (TABLET / PC) -->
+      <div class="hidden md:block bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
@@ -152,7 +170,7 @@
                 <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="suratTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tbody id="suratTableBody" class="divide-y divide-slate-100 text-sm">
               <tr>
                 <td colspan="8" class="py-8 text-center text-slate-400">Memuat data agenda surat...</td>
               </tr>
@@ -244,7 +262,7 @@
       </div>
 
       <!-- Filter Periode -->
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4 no-print">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 no-print">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Laporan</label>
           <select id="rPeriode" onchange="toggleBulanSelect(); renderRekapPreview();" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
@@ -298,56 +316,58 @@
       </div>
 
       <!-- AREA DOKUMEN RESMI DENGAN KOP SURAT -->
-      <div id="printArea" class="border border-slate-300 p-5 sm:p-8 bg-white text-black">
-        <!-- Kop Surat -->
-        <div class="flex items-center justify-between gap-3 pb-2">
-          <div class="w-16 h-16 flex items-center justify-center border border-black rounded-lg text-[9px] font-bold text-center p-1 leading-tight">
-            KAB.<br/>BOJONEGORO
+      <div class="overflow-x-auto">
+        <div id="printArea" class="border border-slate-300 p-5 sm:p-8 bg-white text-black min-w-[680px]">
+          <!-- Kop Surat -->
+          <div class="flex items-center justify-between gap-3 pb-2">
+            <div class="w-16 h-16 flex items-center justify-center border border-black rounded-lg text-[9px] font-bold text-center p-1 leading-tight">
+              KAB.<br/>BOJONEGORO
+            </div>
+            <div class="text-center flex-1">
+              <p class="text-sm sm:text-base font-bold leading-tight">PEMERINTAH KABUPATEN BOJONEGORO</p>
+              <p class="text-sm sm:text-base font-bold leading-tight">DINAS PENDIDIKAN</p>
+              <p class="text-base sm:text-lg font-extrabold leading-tight">SD NEGERI CANCUNG I BUBULAN</p>
+              <p class="text-[11px] leading-tight mt-0.5">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</p>
+              <p class="text-[11px] leading-tight">Email : admin@sdncancung1.sch.id | Website : sdncancung1.sch.id</p>
+            </div>
+            <div class="w-16 h-16 flex items-center justify-center border border-black rounded-lg text-[9px] font-bold text-center p-1 leading-tight">
+              SDN<br/>CANCUNG 1
+            </div>
           </div>
-          <div class="text-center flex-1">
-            <p class="text-sm sm:text-base font-bold leading-tight">PEMERINTAH KABUPATEN BOJONEGORO</p>
-            <p class="text-sm sm:text-base font-bold leading-tight">DINAS PENDIDIKAN</p>
-            <p class="text-base sm:text-lg font-extrabold leading-tight">SD NEGERI CANCUNG I BUBULAN</p>
-            <p class="text-[11px] leading-tight mt-0.5">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</p>
-            <p class="text-[11px] leading-tight">Email : admin@sdncancung1.sch.id | Website : sdncancung1.sch.id</p>
+          <div class="kop-line-thick"></div>
+          <div class="kop-line-thin mb-5"></div>
+
+          <!-- Judul Laporan -->
+          <div class="text-center mb-4">
+            <p id="rekapDocTitle" class="text-sm font-bold uppercase underline">BUKU AGENDA SURAT MASUK DAN SURAT KELUAR</p>
+            <p id="rekapDocPeriod" class="text-xs font-semibold uppercase mt-0.5">PERIODE BULAN DESEMBER TAHUN 2026</p>
           </div>
-          <div class="w-16 h-16 flex items-center justify-center border border-black rounded-lg text-[9px] font-bold text-center p-1 leading-tight">
-            SDN<br/>CANCUNG 1
-          </div>
-        </div>
-        <div class="kop-line-thick"></div>
-        <div class="kop-line-thin mb-5"></div>
 
-        <!-- Judul Laporan -->
-        <div class="text-center mb-4">
-          <p id="rekapDocTitle" class="text-sm font-bold uppercase underline">BUKU AGENDA SURAT MASUK DAN SURAT KELUAR</p>
-          <p id="rekapDocPeriod" class="text-xs font-semibold uppercase mt-0.5">PERIODE BULAN DESEMBER TAHUN 2026</p>
-        </div>
+          <!-- Tabel Rekap -->
+          <table class="w-full border-collapse border border-black text-[11px]">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-black px-2 py-1.5 text-center w-8">No</th>
+                <th class="border border-black px-2 py-1.5 text-center w-16">Jenis</th>
+                <th class="border border-black px-2 py-1.5 text-center w-24">Tanggal</th>
+                <th class="border border-black px-2 py-1.5 text-left">Nomor Surat</th>
+                <th class="border border-black px-2 py-1.5 text-left">Perihal / Judul Surat</th>
+                <th class="border border-black px-2 py-1.5 text-left">Asal / Tujuan</th>
+                <th class="border border-black px-2 py-1.5 text-left">Ket.</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody"></tbody>
+          </table>
 
-        <!-- Tabel Rekap -->
-        <table class="w-full border-collapse border border-black text-[11px]">
-          <thead>
-            <tr class="bg-slate-100">
-              <th class="border border-black px-2 py-1.5 text-center w-8">No</th>
-              <th class="border border-black px-2 py-1.5 text-center w-16">Jenis</th>
-              <th class="border border-black px-2 py-1.5 text-center w-24">Tanggal</th>
-              <th class="border border-black px-2 py-1.5 text-left">Nomor Surat</th>
-              <th class="border border-black px-2 py-1.5 text-left">Perihal / Judul Surat</th>
-              <th class="border border-black px-2 py-1.5 text-left">Asal / Tujuan</th>
-              <th class="border border-black px-2 py-1.5 text-left">Ket.</th>
-            </tr>
-          </thead>
-          <tbody id="rekapTableBody"></tbody>
-        </table>
-
-        <!-- Blok Tanda Tangan Kepala Sekolah -->
-        <div class="flex justify-end mt-8 text-xs">
-          <div class="w-64">
-            <p id="rekapSignDate">Cancung, 11 Desember 2026</p>
-            <p>Kepala SD Negeri Cancung 1 Bubulan</p>
-            <div class="h-16"></div>
-            <p class="font-bold underline">IDHE NOVIAN, S.Pd.</p>
-            <p>NIP. 19781115 201406 1 003</p>
+          <!-- Blok Tanda Tangan Kepala Sekolah -->
+          <div class="flex justify-end mt-8 text-xs">
+            <div class="w-64">
+              <p id="rekapSignDate">Cancung, 11 Desember 2026</p>
+              <p>Kepala SD Negeri Cancung 1 Bubulan</p>
+              <div class="h-16"></div>
+              <p class="font-bold underline">IDHE NOVIAN, S.Pd.</p>
+              <p>NIP. 19781115 201406 1 003</p>
+            </div>
           </div>
         </div>
       </div>
@@ -408,13 +428,16 @@
         currentUser = json.data.user;
         allSurat = json.data.suratList || [];
 
+        // Tampilkan Nama & Jabatan di Desktop maupun HP
         document.getElementById("userNameLabel").textContent = currentUser.nama;
         document.getElementById("userRoleLabel").textContent = `${currentUser.role} (${currentUser.email})`;
+        document.getElementById("mobileUserName").textContent = currentUser.nama;
+        document.getElementById("mobileUserRole").textContent = currentUser.role;
 
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
         updateStats();
-        renderTable();
+        renderData();
       } catch (err) {
         statusEl.classList.add("hidden");
         errEl.textContent = "Koneksi gagal: " + err.message;
@@ -443,8 +466,7 @@
       document.getElementById("statKeluar").textContent = keluar;
     }
 
-    function renderTable() {
-      const tbody = document.getElementById("suratTableBody");
+    function renderData() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const jenisFilter = document.getElementById("filterJenis").value;
 
@@ -458,6 +480,66 @@
         return matchJenis && matchText;
       });
 
+      renderMobileCards(filtered);
+      renderDesktopTable(filtered);
+    }
+
+    function renderMobileCards(filtered) {
+      const cardContainer = document.getElementById("suratCardList");
+      if (filtered.length === 0) {
+        cardContainer.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-slate-400 text-xs border border-slate-200">Belum ada data surat yang sesuai.</div>`;
+        return;
+      }
+
+      const isAdmin = currentUser && (currentUser.role === "Operator Sekolah" || currentUser.role === "Kepala Sekolah");
+
+      cardContainer.innerHTML = filtered.map((item, idx) => {
+        const badge = item.jenis === "MASUK"
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">SURAT MASUK</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">SURAT KELUAR</span>`;
+
+        const lampiranBtn = item.lampiran
+          ? `<a href="${item.lampiran}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">Lihat File</a>`
+          : ``;
+
+        const canEdit = isAdmin || (currentUser && item.emailPenginput.toLowerCase() === currentUser.email.toLowerCase());
+        const actionBtns = canEdit
+          ? `<button onclick="editSurat('${item.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">Edit</button>
+             <button onclick="deleteSuratItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold border border-red-200">Hapus</button>`
+          : `<span class="text-slate-400 text-[11px]">Terkunci</span>`;
+
+        return `
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
+                ${badge}
+              </div>
+              <span class="text-xs font-medium text-slate-500">${item.tanggal}</span>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-semibold text-blue-800">No: ${item.nomor}</p>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug mt-0.5">${item.judul}</h3>
+            </div>
+
+            <div class="text-xs text-slate-600 space-y-0.5 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+              <p><span class="text-slate-400">Instansi:</span> <span class="font-medium text-slate-800">${item.instansi}</span></p>
+              ${item.keterangan ? `<p><span class="text-slate-400">Ket:</span> ${item.keterangan}</p>` : ""}
+              <p><span class="text-slate-400">Penginput:</span> ${item.penginput}</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div>${lampiranBtn}</div>
+              <div class="flex items-center gap-1.5">${actionBtns}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDesktopTable(filtered) {
+      const tbody = document.getElementById("suratTableBody");
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data surat yang sesuai.</td></tr>`;
         return;
@@ -594,7 +676,7 @@
         } else {
           allSurat = json.data.suratList || [];
           updateStats();
-          renderTable();
+          renderData();
           closeFormModal();
         }
       } catch (err) {
@@ -618,7 +700,7 @@
         } else {
           allSurat = json.data.suratList || [];
           updateStats();
-          renderTable();
+          renderData();
         }
       } catch (err) {
         alert("Gagal menghapus: " + err.message);

@@ -12,17 +12,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
-    .glass-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); }
     @media print {
+      @page { size: A4 landscape; margin: 1.2cm; }
+      body { background: white !important; color: black !important; }
       .no-print { display: none !important; }
-      body { background: white; }
+      #printArea { display: block !important; }
     }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- HALAMAN LOGIN -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100">
+  <div id="loginScreen" class="no-print min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center">
       <img src="icon.png" alt="Logo SDN Cancung 1" class="w-20 h-20 mx-auto mb-4 object-contain drop-shadow-sm" onerror="this.style.display='none'" />
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">AGENDA SURAT DIGITAL</h1>
@@ -56,9 +57,8 @@
   </div>
 
   <!-- HALAMAN UTAMA APLIKASI -->
-  <div id="appScreen" class="hidden flex-1 flex flex-col">
-    <!-- Header / Navbar -->
-    <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+  <div id="appScreen" class="no-print hidden flex-1 flex flex-col">
+    <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <img src="icon.png" alt="Logo" class="w-10 h-10 rounded-xl bg-white p-1 object-contain" onerror="this.style.display='none'" />
@@ -67,11 +67,14 @@
             <p class="text-[11px] text-blue-200 font-medium">SD Negeri Cancung 1 Bubulan</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div class="text-right hidden sm:block">
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <div class="text-right hidden sm:block mr-1">
             <p id="userNameDisplay" class="text-xs font-bold text-white leading-tight">-</p>
             <p id="userRoleDisplay" class="text-[10px] text-blue-200">-</p>
           </div>
+          <button onclick="openRekapModal()" title="Rekap & Cetak / Excel" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+            📊 Rekap / Excel
+          </button>
           <button onclick="refreshData()" title="Muat Ulang Data" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition text-xs font-semibold">
             ↻ Sync
           </button>
@@ -82,9 +85,8 @@
       </div>
     </header>
 
-    <!-- Konten Utama -->
     <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
-      <!-- Info User Mobile & Statistik -->
+      <!-- Statistik -->
       <div class="grid grid-cols-3 gap-3">
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
           <p class="text-[11px] font-semibold text-slate-500">Total Surat</p>
@@ -101,7 +103,7 @@
       </div>
 
       <!-- Toolbar Pencarian, Filter & Tambah -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3 no-print">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <input
             type="text"
@@ -125,14 +127,12 @@
       </div>
 
       <!-- Daftar Surat -->
-      <div id="suratContainer" class="space-y-3 pb-10">
-        <!-- Item surat akan dirender di sini -->
-      </div>
+      <div id="suratContainer" class="space-y-3 pb-10"></div>
     </main>
   </div>
 
   <!-- MODAL TAMBAH / EDIT SURAT -->
-  <div id="formModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="formModal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 p-6 my-8">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h2 id="modalTitle" class="text-lg font-extrabold text-slate-900">Catat Agenda Surat</h2>
@@ -204,24 +204,101 @@
     </div>
   </div>
 
+  <!-- MODAL REKAP BULANAN & TAHUNAN (EXCEL & CETAK KOP SURAT) -->
+  <div id="rekapModal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-100 p-6 my-8 max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Rekap Buku Agenda Surat</h2>
+          <p class="text-xs text-slate-500">Filter bulanan atau tahunan, cetak langsung dengan Kop Surat, atau unduh file Excel</p>
+        </div>
+        <button onclick="closeRekapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Filter Periode & Jenis -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-b border-slate-100">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Periode Rekap</label>
+          <select id="rekapPeriode" onchange="toggleBulanFilter(); updateRekapPreview();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="BULANAN">Rekap Bulanan</option>
+            <option value="TAHUNAN">Rekap Tahunan</option>
+          </select>
+        </div>
+        <div id="bulanFilterWrap">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Bulan</label>
+          <select id="rekapBulan" onchange="updateRekapPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Tahun</label>
+          <select id="rekapTahun" onchange="updateRekapPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Surat</label>
+          <select id="rekapJenis" onchange="updateRekapPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="ALL">Masuk & Keluar</option>
+            <option value="MASUK">Surat Masuk Saja</option>
+            <option value="KELUAR">Surat Keluar Saja</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pratinjau Tabel Rekap -->
+      <div class="flex-1 overflow-auto my-4 border border-slate-200 rounded-2xl p-4 bg-slate-50/60">
+        <div id="rekapPreviewContent" class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-slate-900"></div>
+      </div>
+
+      <!-- Tombol Aksi Cetak & Excel -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span id="rekapCountLabel" class="text-xs font-bold text-slate-600">0 data ditemukan</span>
+        <div class="flex items-center gap-2.5">
+          <button onclick="exportRekapExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+            📥 Download Excel (.xls)
+          </button>
+          <button onclick="printRekap()" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+            🖨️ Cetak / Simpan PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA KHUSUS CETAK (PRINT VIEW) -->
+  <div id="printArea" class="hidden"></div>
+
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
-    // URL WEB APP GOOGLE APPS SCRIPT (/exec)
     const API_URL = "https://script.google.com/macros/s/AKfycbyKPx6WKSsywoJRNbffXUzWEk7bJVGTpe33X11JRQHMMDRCX9IdkVkbX1Qg2GJPtsLv/exec";
 
     let currentUser = null;
     let allSurat = [];
 
-    // Registrasi Service Worker PWA
+    const NAMA_BULAN = {
+      "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
+      "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
+      "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
+    };
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
       });
     }
 
-    // Cek sesi login tersimpan
     window.addEventListener("DOMContentLoaded", () => {
       const savedEmail = localStorage.getItem("agenda_surat_email");
       if (savedEmail) {
@@ -345,20 +422,25 @@
         return;
       }
 
+      const isAdmin = currentUser && (
+        currentUser.role === "Operator Sekolah" ||
+        currentUser.role === "Kepala Sekolah"
+      );
+
       container.innerHTML = filtered.map(item => {
         const isMasuk = item.jenis === "MASUK";
         const badgeClass = isMasuk
           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
           : "bg-blue-50 text-blue-700 border-blue-200";
-        const canEdit = currentUser && (
-          currentUser.role === "Operator Sekolah" ||
-          (item.emailPenginput || "").toLowerCase() === currentUser.email
-        );
+        const canEdit = isAdmin || (currentUser && (item.emailPenginput || "").toLowerCase() === currentUser.email);
 
         return `
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
+                <span class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-white">
+                  #${escapeHtml(item.id)}
+                </span>
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${badgeClass}">
                   ${isMasuk ? "SURAT MASUK" : "SURAT KELUAR"}
                 </span>
@@ -402,7 +484,7 @@
     }
 
     function openEditModal(id) {
-      const item = allSurat.find(s => s.id === id);
+      const item = allSurat.find(s => String(s.id) === String(id));
       if (!item) return;
       document.getElementById("suratForm").reset();
       document.getElementById("editId").value = item.id;
@@ -423,7 +505,7 @@
         note.classList.add("hidden");
       }
 
-      document.getElementById("modalTitle").textContent = "Edit Agenda Surat";
+      document.getElementById("modalTitle").textContent = "Edit Agenda Surat #" + item.id;
       document.getElementById("formModal").classList.remove("hidden");
     }
 
@@ -519,6 +601,198 @@
       } catch (err) {
         alert(err.message);
       }
+    }
+
+    // ==========================================
+    // FITUR REKAP BULANAN & TAHUNAN + KOP SURAT
+    // ==========================================
+    function openRekapModal() {
+      const now = new Date();
+      const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
+      const currentYear = String(now.getFullYear());
+
+      const yearsSet = new Set([currentYear]);
+      allSurat.forEach(s => {
+        if (s.tanggal && s.tanggal.length >= 4) {
+          yearsSet.add(s.tanggal.substring(0, 4));
+        }
+      });
+
+      const tahunSelect = document.getElementById("rekapTahun");
+      tahunSelect.innerHTML = Array.from(yearsSet)
+        .sort((a, b) => b.localeCompare(a))
+        .map(y => `<option value="${y}">${y}</option>`)
+        .join("");
+
+      document.getElementById("rekapBulan").value = currentMonth;
+      document.getElementById("rekapTahun").value = currentYear;
+      toggleBulanFilter();
+      updateRekapPreview();
+      document.getElementById("rekapModal").classList.remove("hidden");
+    }
+
+    function closeRekapModal() {
+      document.getElementById("rekapModal").classList.add("hidden");
+    }
+
+    function toggleBulanFilter() {
+      const periode = document.getElementById("rekapPeriode").value;
+      document.getElementById("bulanFilterWrap").style.display = periode === "BULANAN" ? "block" : "none";
+    }
+
+    function getFilteredRekapData() {
+      const periode = document.getElementById("rekapPeriode").value;
+      const bulan = document.getElementById("rekapBulan").value;
+      const tahun = document.getElementById("rekapTahun").value;
+      const jenis = document.getElementById("rekapJenis").value;
+
+      // Urutkan kronologis dari nomor urut terkecil ke terbesar untuk buku agenda
+      return [...allSurat]
+        .sort((a, b) => Number(a.id) - Number(b.id))
+        .filter(item => {
+          const tgl = item.tanggal || "";
+          const matchTahun = tgl.startsWith(tahun);
+          const matchBulan = periode === "TAHUNAN" || tgl.substring(5, 7) === bulan;
+          const matchJenis = jenis === "ALL" || item.jenis === jenis;
+          return matchTahun && matchBulan && matchJenis;
+        });
+    }
+
+    function buildKopSuratHtml(isExcel = false) {
+      const periode = document.getElementById("rekapPeriode").value;
+      const bulan = document.getElementById("rekapBulan").value;
+      const tahun = document.getElementById("rekapTahun").value;
+      const jenis = document.getElementById("rekapJenis").value;
+
+      const labelJenis = jenis === "MASUK"
+        ? "SURAT MASUK"
+        : jenis === "KELUAR"
+          ? "SURAT KELUAR"
+          : "SURAT MASUK DAN SURAT KELUAR";
+
+      const labelPeriode = periode === "BULANAN"
+        ? `BULAN ${NAMA_BULAN[bulan].toUpperCase()} TAHUN ${tahun}`
+        : `TAHUN ${tahun}`;
+
+      const logoAbsUrl = new URL("icon.png", window.location.href).href;
+
+      return `
+        <table style="width:100%; border-collapse:collapse; border-bottom:3px double #000; margin-bottom:12px;">
+          <tr>
+            <td style="width:75px; text-align:center; vertical-align:middle; padding-bottom:8px;">
+              ${isExcel ? "" : `<img src="${logoAbsUrl}" alt="Logo" style="width:65px; height:65px; object-fit:contain;" />`}
+            </td>
+            <td style="text-align:center; vertical-align:middle; padding-bottom:8px; line-height:1.3;">
+              <div style="font-size:13pt; font-weight:bold; letter-spacing:0.5px;">PEMERINTAH KABUPATEN BOJONEGORO</div>
+              <div style="font-size:13pt; font-weight:bold; letter-spacing:0.5px;">DINAS PENDIDIKAN</div>
+              <div style="font-size:15pt; font-weight:800; letter-spacing:0.5px;">SD NEGERI CANCUNG I BUBULAN</div>
+              <div style="font-size:9.5pt;">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</div>
+              <div style="font-size:9pt;">Email : admin@sdncancung1.sch.id | Website : www.sdncancung1.sch.id</div>
+            </td>
+            <td style="width:75px;"></td>
+          </tr>
+        </table>
+        <div style="text-align:center; margin:12px 0 14px 0;">
+          <div style="font-size:12pt; font-weight:bold; text-decoration:underline;">BUKU AGENDA ${labelJenis}</div>
+          <div style="font-size:10.5pt; font-weight:bold; margin-top:2px;">PERIODE ${labelPeriode}</div>
+        </div>
+      `;
+    }
+
+    function buildRekapTableHtml(data, isExcel = false) {
+      const todayStr = new Date().toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+
+      const rowsHtml = data.length === 0
+        ? `<tr><td colspan="8" style="border:1px solid #000; padding:12px; text-align:center;">Tidak ada data surat pada periode ini.</td></tr>`
+        : data.map((item, idx) => `
+          <tr>
+            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top;">${idx + 1}</td>
+            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top;">${escapeHtml(item.jenis)}</td>
+            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top; white-space:nowrap;">${escapeHtml(item.tanggal)}</td>
+            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.nomor)}</td>
+            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.judul)}</td>
+            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.instansi)}</td>
+            <td style="border:1px solid #000; padding:6px; text-align:center; vertical-align:top;">${escapeHtml(item.kategori)}</td>
+            <td style="border:1px solid #000; padding:6px; vertical-align:top;">${escapeHtml(item.keterangan || "-")}</td>
+          </tr>
+        `).join("");
+
+      return `
+        ${buildKopSuratHtml(isExcel)}
+        <table style="width:100%; border-collapse:collapse; font-size:9.5pt;">
+          <thead>
+            <tr style="background-color:#e2e8f0; font-weight:bold;">
+              <th style="border:1px solid #000; padding:7px; text-align:center; width:35px;">No</th>
+              <th style="border:1px solid #000; padding:7px; text-align:center; width:70px;">Jenis</th>
+              <th style="border:1px solid #000; padding:7px; text-align:center; width:85px;">Tanggal</th>
+              <th style="border:1px solid #000; padding:7px; text-align:left;">Nomor Surat</th>
+              <th style="border:1px solid #000; padding:7px; text-align:left;">Perihal / Judul Surat</th>
+              <th style="border:1px solid #000; padding:7px; text-align:left;">Asal / Tujuan Instansi</th>
+              <th style="border:1px solid #000; padding:7px; text-align:center; width:80px;">Kategori</th>
+              <th style="border:1px solid #000; padding:7px; text-align:left;">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <table style="width:100%; border-collapse:collapse; margin-top:24px; font-size:10pt;">
+          <tr>
+            <td style="width:62%;"></td>
+            <td style="width:38%; text-align:left; line-height:1.4;">
+              <div>Cancung, ${todayStr}</div>
+              <div>Kepala SD Negeri Cancung 1 Bubulan</div>
+              <div style="height:58px;"></div>
+              <div style="font-weight:bold; text-decoration:underline;">IDHE NOVIAN, S.Pd.</div>
+              <div>NIP. 19781115 201406 1 003</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function updateRekapPreview() {
+      const data = getFilteredRekapData();
+      document.getElementById("rekapCountLabel").textContent = `${data.length} surat ditemukan`;
+      document.getElementById("rekapPreviewContent").innerHTML = buildRekapTableHtml(data, false);
+    }
+
+    function printRekap() {
+      const data = getFilteredRekapData();
+      const printArea = document.getElementById("printArea");
+      printArea.innerHTML = buildRekapTableHtml(data, false);
+      window.print();
+    }
+
+    function exportRekapExcel() {
+      const data = getFilteredRekapData();
+      const periode = document.getElementById("rekapPeriode").value;
+      const bulan = document.getElementById("rekapBulan").value;
+      const tahun = document.getElementById("rekapTahun").value;
+
+      const fileSuffix = periode === "BULANAN" ? `Bulan_${NAMA_BULAN[bulan]}_${tahun}` : `Tahun_${tahun}`;
+      const htmlContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>${buildRekapTableHtml(data, true)}</body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", htmlContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Rekap_Agenda_Surat_SDNC1_${fileSuffix}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File Excel rekap berhasil diunduh!");
     }
 
     function escapeHtml(str) {

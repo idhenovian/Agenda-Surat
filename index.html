@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e3a8a" />
   <title>Agenda Surat - SD Negeri Cancung I Bubulan</title>
+  <link rel="icon" type="image/png" href="logo-sekolah.png" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -31,12 +32,9 @@
   <!-- HALAMAN LOGIN GOOGLE / BELAJAR.ID -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 text-center border border-blue-100">
-      <div class="flex justify-center items-center mb-4">
-        <div class="w-16 h-16 rounded-2xl bg-blue-900 text-white flex items-center justify-center shadow-md">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-        </div>
+      <div class="flex justify-center items-center gap-4 mb-4">
+        <img src="logo-bojonegoro.png" alt="Logo Kab. Bojonegoro" class="w-14 h-16 object-contain" />
+        <img src="logo-sekolah.png" alt="Logo SDN Cancung 1" class="w-16 h-16 object-contain" />
       </div>
       <h1 class="text-xl font-bold text-slate-900">Sistem Agenda Surat</h1>
       <p class="text-sm font-semibold text-blue-800 mt-0.5">SD NEGERI CANCUNG I BUBULAN</p>
@@ -76,10 +74,10 @@
   <div id="appScreen" class="hidden pb-20">
     <!-- Header -->
     <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 shrink-0 rounded-lg bg-white text-blue-900 flex items-center justify-center font-extrabold text-xs shadow">
-            SDN
+          <div class="w-10 h-10 shrink-0 rounded-lg bg-white p-1 flex items-center justify-center shadow">
+            <img src="logo-sekolah.png" alt="Logo Sekolah" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-bold leading-tight truncate">AGENDA SURAT DIGITAL</h1>
@@ -320,9 +318,7 @@
         <div id="printArea" class="border border-slate-300 p-5 sm:p-8 bg-white text-black min-w-[680px]">
           <!-- Kop Surat -->
           <div class="flex items-center justify-between gap-3 pb-2">
-            <div class="w-16 h-16 flex items-center justify-center border border-black rounded-lg text-[9px] font-bold text-center p-1 leading-tight">
-              KAB.<br/>BOJONEGORO
-            </div>
+            <img src="logo-bojonegoro.png" alt="Logo Kab. Bojonegoro" class="w-16 h-20 object-contain shrink-0" />
             <div class="text-center flex-1">
               <p class="text-sm sm:text-base font-bold leading-tight">PEMERINTAH KABUPATEN BOJONEGORO</p>
               <p class="text-sm sm:text-base font-bold leading-tight">DINAS PENDIDIKAN</p>
@@ -330,9 +326,7 @@
               <p class="text-[11px] leading-tight mt-0.5">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</p>
               <p class="text-[11px] leading-tight">Email : admin@sdncancung1.sch.id | Website : sdncancung1.sch.id</p>
             </div>
-            <div class="w-16 h-16 flex items-center justify-center border border-black rounded-lg text-[9px] font-bold text-center p-1 leading-tight">
-              SDN<br/>CANCUNG 1
-            </div>
+            <img src="logo-sekolah.png" alt="Logo SDN Cancung 1" class="w-16 h-16 object-contain shrink-0" />
           </div>
           <div class="kop-line-thick"></div>
           <div class="kop-line-thin mb-5"></div>
@@ -428,7 +422,6 @@
         currentUser = json.data.user;
         allSurat = json.data.suratList || [];
 
-        // Tampilkan Nama & Jabatan di Desktop maupun HP
         document.getElementById("userNameLabel").textContent = currentUser.nama;
         document.getElementById("userRoleLabel").textContent = `${currentUser.role} (${currentUser.email})`;
         document.getElementById("mobileUserName").textContent = currentUser.nama;
@@ -466,6 +459,12 @@
       document.getElementById("statKeluar").textContent = keluar;
     }
 
+    function hasFullAdminAccess() {
+      if (!currentUser || !currentUser.role) return false;
+      const r = currentUser.role.toLowerCase().trim();
+      return r.includes("kepala") || r.includes("operator");
+    }
+
     function renderData() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const jenisFilter = document.getElementById("filterJenis").value;
@@ -491,7 +490,7 @@
         return;
       }
 
-      const isAdmin = currentUser && (currentUser.role === "Operator Sekolah" || currentUser.role === "Kepala Sekolah");
+      const isAdmin = hasFullAdminAccess();
 
       cardContainer.innerHTML = filtered.map((item, idx) => {
         const badge = item.jenis === "MASUK"
@@ -545,7 +544,7 @@
         return;
       }
 
-      const isAdmin = currentUser && (currentUser.role === "Operator Sekolah" || currentUser.role === "Kepala Sekolah");
+      const isAdmin = hasFullAdminAccess();
 
       tbody.innerHTML = filtered.map((item, idx) => {
         const badge = item.jenis === "MASUK"

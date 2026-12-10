@@ -1,24 +1,32 @@
 {
-  "name": "Agenda Surat SDN Cancung 1",
+  "name": "Agenda Surat - SD Negeri Cancung 1 Bubulan",
   "short_name": "Agenda Surat",
-  "description": "Aplikasi Pencatatan Surat Masuk dan Surat Keluar SDN Cancung 1 Bubulan",
+  "description": "Aplikasi Pencatatan dan Rekapitulasi Agenda Surat Masuk & Keluar SD Negeri Cancung 1 Bubulan",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#4f46e5",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "lang": "id-ID",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "icon.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icon.png",
+      "src": "icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

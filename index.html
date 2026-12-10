@@ -16,7 +16,7 @@
       @page { size: A4 landscape; margin: 1.2cm; }
       body { background: white !important; color: black !important; }
       .no-print { display: none !important; }
-      #printArea { display: block !important; }
+      #printArea { display: block !important; position: static !important; }
     }
   </style>
 </head>
@@ -40,7 +40,7 @@
         />
       </div>
 
-      <div id="loginError" class="hidden mt-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs text-left leading-relaxed"></div>
+      <div id="loginError" class="hidden mt-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-60 text-xs text-left leading-relaxed"></div>
 
       <button
         id="loginBtn"
@@ -59,26 +59,26 @@
   <!-- HALAMAN UTAMA APLIKASI -->
   <div id="appScreen" class="no-print hidden flex-1 flex flex-col">
     <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <img src="icon.png" alt="Logo" class="w-10 h-10 rounded-xl bg-white p-1 object-contain" onerror="this.style.display='none'" />
-          <div>
-            <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight">AGENDA SURAT</h1>
-            <p class="text-[11px] text-blue-200 font-medium">SD Negeri Cancung 1 Bubulan</p>
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="icon.png" alt="Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1 object-contain shrink-0" onerror="this.style.display='none'" />
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight truncate">AGENDA SURAT</h1>
+            <p class="text-[10px] sm:text-[11px] text-blue-200 font-medium truncate">SD Negeri Cancung 1 Bubulan</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 sm:gap-2.5">
-          <div class="text-right hidden sm:block mr-1">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div class="text-right hidden md:block mr-1">
             <p id="userNameDisplay" class="text-xs font-bold text-white leading-tight">-</p>
             <p id="userRoleDisplay" class="text-[10px] text-blue-200">-</p>
           </div>
-          <button onclick="openRekapModal()" title="Rekap & Cetak / Excel" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
-            📊 Rekap / Excel
+          <button onclick="openRekapModal()" title="Rekap & Cetak / Excel" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold transition shadow-sm">
+            📊 Rekap
           </button>
-          <button onclick="refreshData()" title="Muat Ulang Data" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition text-xs font-semibold">
-            ↻ Sync
+          <button onclick="refreshData()" title="Muat Ulang Data" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition text-[11px] sm:text-xs font-semibold">
+            ↻
           </button>
-          <button onclick="handleLogout()" title="Keluar" class="px-3 py-2 rounded-xl bg-red-500/90 hover:bg-red-600 text-white text-xs font-bold transition">
+          <button onclick="handleLogout()" title="Keluar" class="px-2.5 sm:px-3 py-2 rounded-xl bg-red-500/90 hover:bg-red-600 text-white text-[11px] sm:text-xs font-bold transition">
             Keluar
           </button>
         </div>
@@ -205,28 +205,28 @@
   </div>
 
   <!-- MODAL REKAP BULANAN & TAHUNAN (EXCEL & CETAK KOP SURAT) -->
-  <div id="rekapModal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-100 p-6 my-8 max-h-[92vh] flex flex-col">
+  <div id="rekapModal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-100 p-4 sm:p-6 my-4 max-h-[94vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Rekap Buku Agenda Surat</h2>
-          <p class="text-xs text-slate-500">Filter bulanan atau tahunan, cetak langsung dengan Kop Surat, atau unduh file Excel</p>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Rekap Buku Agenda Surat</h2>
+          <p class="text-[11px] sm:text-xs text-slate-500">Filter bulanan/tahunan, kirim Excel, atau cetak PDF</p>
         </div>
-        <button onclick="closeRekapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+        <button onclick="closeRekapModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0">✕</button>
       </div>
 
       <!-- Filter Periode & Jenis -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-b border-slate-100">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-3 border-b border-slate-100">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Periode Rekap</label>
-          <select id="rekapPeriode" onchange="toggleBulanFilter(); updateRekapPreview();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+          <select id="rekapPeriode" onchange="toggleBulanFilter(); updateRekapPreview();" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
             <option value="BULANAN">Rekap Bulanan</option>
             <option value="TAHUNAN">Rekap Tahunan</option>
           </select>
         </div>
         <div id="bulanFilterWrap">
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Bulan</label>
-          <select id="rekapBulan" onchange="updateRekapPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+          <select id="rekapBulan" onchange="updateRekapPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
             <option value="01">Januari</option>
             <option value="02">Februari</option>
             <option value="03">Maret</option>
@@ -243,11 +243,11 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Tahun</label>
-          <select id="rekapTahun" onchange="updateRekapPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"></select>
+          <select id="rekapTahun" onchange="updateRekapPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"></select>
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Surat</label>
-          <select id="rekapJenis" onchange="updateRekapPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+          <select id="rekapJenis" onchange="updateRekapPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
             <option value="ALL">Masuk & Keluar</option>
             <option value="MASUK">Surat Masuk Saja</option>
             <option value="KELUAR">Surat Keluar Saja</option>
@@ -256,30 +256,51 @@
       </div>
 
       <!-- Pratinjau Tabel Rekap -->
-      <div class="flex-1 overflow-auto my-4 border border-slate-200 rounded-2xl p-4 bg-slate-50/60">
-        <div id="rekapPreviewContent" class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-slate-900"></div>
+      <div class="flex-1 overflow-auto my-3 border border-slate-200 rounded-2xl p-3 bg-slate-50/60">
+        <div id="rekapPreviewContent" class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-slate-900 min-w-[680px]"></div>
       </div>
 
       <!-- Tombol Aksi Cetak & Excel -->
-      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <span id="rekapCountLabel" class="text-xs font-bold text-slate-600">0 data ditemukan</span>
-        <div class="flex items-center gap-2.5">
-          <button onclick="exportRekapExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
-            📥 Download Excel (.xls)
+      <div class="pt-3 border-t border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="rekapCountLabel" class="text-xs font-bold text-slate-600">0 surat ditemukan</span>
+          <span class="text-[10px] text-slate-400">Geser tabel ke samping untuk melihat semua kolom</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportRekapExcel()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+            <span>📥 Simpan / Kirim Excel</span>
           </button>
-          <button onclick="printRekap()" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
-            🖨️ Cetak / Simpan PDF
+          <button onclick="openPrintScreen()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+            <span>🖨️ Cetak / PDF</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- AREA KHUSUS CETAK (PRINT VIEW) -->
-  <div id="printArea" class="hidden"></div>
+  <!-- LAYAR KHUSUS CETAK / SIMPAN PDF (RAMAH ANDROID & DESKTOP) -->
+  <div id="printScreen" class="hidden fixed inset-0 z-50 bg-white overflow-auto flex flex-col">
+    <div class="no-print sticky top-0 z-10 bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-md">
+      <button onclick="closePrintScreen()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">
+        ← Kembali
+      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="triggerNativePrint()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold shadow">
+          🖨️ Cetak / Simpan PDF
+        </button>
+        <button onclick="openInChromeBrowser()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+          🌐 Buka Chrome
+        </button>
+      </div>
+    </div>
+    <div id="printHelpBanner" class="no-print bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-[11px] text-amber-900 leading-relaxed">
+      <strong>Tips Simpan PDF di HP Android:</strong> Ketuk tombol <strong>Cetak / Simpan PDF</strong> di atas lalu pilih <em>Simpan sebagai PDF</em>. Jika memakai APK dan dialog cetak tidak muncul, ketuk <strong>Buka Chrome</strong> lalu ketuk ikon titik tiga (⋮) &gt; <strong>Bagikan</strong> &gt; <strong>Cetak</strong>.
+    </div>
+    <div id="printArea" class="p-4 sm:p-8 bg-white text-black flex-1 overflow-auto"></div>
+  </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg text-center max-w-[90vw]"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyKPx6WKSsywoJRNbffXUzWEk7bJVGTpe33X11JRQHMMDRCX9IdkVkbX1Qg2GJPtsLv/exec";
@@ -311,7 +332,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3200);
+      setTimeout(() => t.classList.add("hidden"), 3500);
     }
 
     async function handleLogin(isAuto = false) {
@@ -604,7 +625,7 @@
     }
 
     // ==========================================
-    // FITUR REKAP BULANAN & TAHUNAN + KOP SURAT
+    // FITUR REKAP BULANAN & TAHUNAN (ANDROID & PC)
     // ==========================================
     function openRekapModal() {
       const now = new Date();
@@ -762,39 +783,82 @@
       document.getElementById("rekapPreviewContent").innerHTML = buildRekapTableHtml(data, false);
     }
 
-    function printRekap() {
+    function openPrintScreen() {
       const data = getFilteredRekapData();
-      const printArea = document.getElementById("printArea");
-      printArea.innerHTML = buildRekapTableHtml(data, false);
-      window.print();
+      document.getElementById("printArea").innerHTML = buildRekapTableHtml(data, false);
+      document.getElementById("rekapModal").classList.add("hidden");
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("printScreen").classList.remove("hidden");
+      setTimeout(() => {
+        try { window.print(); } catch (e) {}
+      }, 300);
     }
 
-    function exportRekapExcel() {
+    function closePrintScreen() {
+      document.getElementById("printScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("rekapModal").classList.remove("hidden");
+    }
+
+    function triggerNativePrint() {
+      try {
+        window.print();
+      } catch (e) {
+        alert("Gunakan tombol 'Buka Chrome' di sebelah kanan untuk mencetak atau menyimpan ke PDF.");
+      }
+    }
+
+    function openInChromeBrowser() {
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: "Rekap Agenda Surat SDN Cancung 1",
+          url: url
+        }).catch(() => {});
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    async function exportRekapExcel() {
       const data = getFilteredRekapData();
       const periode = document.getElementById("rekapPeriode").value;
       const bulan = document.getElementById("rekapBulan").value;
       const tahun = document.getElementById("rekapTahun").value;
 
       const fileSuffix = periode === "BULANAN" ? `Bulan_${NAMA_BULAN[bulan]}_${tahun}` : `Tahun_${tahun}`;
-      const htmlContent = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="UTF-8"></head>
-        <body>${buildRekapTableHtml(data, true)}</body>
-        </html>
-      `;
+      const fileName = `Rekap_Agenda_Surat_SDNC1_${fileSuffix}.xls`;
+      const htmlContent = `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body>${buildRekapTableHtml(data, true)}</body></html>`;
 
-      const blob = new Blob(["\ufeff", htmlContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Rekap_Agenda_Surat_SDNC1_${fileSuffix}.xls`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("File Excel rekap berhasil diunduh!");
+      // 1. Coba Web Share File (Sangat efektif di Android PWA & WebView untuk langsung simpan ke Drive/WA/File Manager)
+      try {
+        const file = new File([htmlContent], fileName, { type: "application/vnd.ms-excel" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: fileName
+          });
+          showToast("Silakan pilih aplikasi tujuan untuk menyimpan/mengirim Excel.");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      // 2. Fallback Data URI Base64 (Kompatibel lebih luas di WebView Android dibanding blob:)
+      try {
+        const base64 = btoa(unescape(encodeURIComponent(htmlContent)));
+        const dataUri = "data:application/vnd.ms-excel;base64," + base64;
+        const a = document.createElement("a");
+        a.href = dataUri;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("Mengunduh " + fileName + " — cek folder Download HP Anda.");
+      } catch (e) {
+        alert("Gagal mengekspor Excel di mode APK. Silakan buka URL aplikasi melalui Google Chrome.");
+      }
     }
 
     function escapeHtml(str) {

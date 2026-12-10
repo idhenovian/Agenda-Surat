@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Surat - SDN Cancung 1 Bubulan</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="theme-color" content="#4f46e5" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Layar Login -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <img id="loginLogo" src="icon.png" alt="Logo SDN Cancung 1"
+          class="w-16 h-16 mx-auto rounded-full object-cover border border-slate-200 shadow-sm" />
+        <h1 class="text-lg font-bold text-slate-900">AGENDA SURAT DIGITAL</h1>
+        <p class="text-xs font-medium text-slate-500">SD NEGERI CANCUNG 1 BUBULAN</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginEmailInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Email PTK Terdaftar (Google / belajar.id)
+          </label>
+          <input id="loginEmailInput" type="email" required placeholder="nama@guru.sd.belajar.id"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></p>
+        <button id="btnLoginSubmit" type="submit"
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-slate-400">
+        Hanya akun PTK yang terdaftar di database sekolah yang dapat mengakses aplikasi ini.
+      </p>
+    </div>
+  </div>
+
+  <!-- Aplikasi Utama -->
+  <div id="mainApp" class="hidden">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="headerLogo" src="icon.png" alt="Logo SDN Cancung 1"
+            class="w-10 h-10 rounded-full object-cover shrink-0 border border-slate-200 shadow-sm" />
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">APLIKASI AGENDA SURAT — SDN CANCUNG 1</h1>
+            <p id="userBadge" class="text-xs text-indigo-600 font-medium truncate">Memuat data...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnLogout" type="button" title="Ganti Akun"
+            class="px-2.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-600">
+            Ganti Akun
+          </button>
+          <button id="btnOpenForm" type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Catat Surat</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+      <section class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">Total Surat</span>
+          <p id="statTotal" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-emerald-200 p-3.5 shadow-sm">
+          <span class="text-xs font-medium text-emerald-700">Surat Masuk</span>
+          <p id="statMasuk" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-sky-200 p-3.5 shadow-sm">
+          <span class="text-xs font-medium text-sky-700">Surat Keluar</span>
+          <p id="statKeluar" class="text-xl sm:text-2xl font-bold text-sky-700 mt-1">0</p>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Cari judul, nomor surat, penginput, atau instansi..."
+              class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="btnExportCsv" type="button"
+            class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+            <span>Ekspor Excel</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-filter="SEMUA" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Semua</button>
+            <button type="button" data-filter="MASUK" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Surat Masuk</button>
+            <button type="button" data-filter="KELUAR" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Surat Keluar</button>
+          </div>
+          <span id="resultCount" class="text-xs text-slate-500">Memuat data...</span>
+        </div>
+      </section>
+
+      <section id="suratList" class="space-y-3 pb-10"></section>
+    </main>
+  </div>
+
+  <!-- Modal Form -->
+  <div id="formModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="formTitle" class="text-base font-bold text-slate-900">Catat Agenda Surat</h2>
+        <button id="btnCloseForm" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="suratForm" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="editId" value="" />
+        <input type="hidden" id="existingLampiran" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Surat *</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnTypeMasuk"
+              class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-sm font-semibold">Surat Masuk</button>
+            <button type="button" id="btnTypeKeluar"
+              class="py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-semibold">Surat Keluar</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penginput (Otomatis)</label>
+            <input id="inputPenginput" type="text" readonly class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-300 rounded-lg text-slate-600" />
+          </div>
+          <div>
+            <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat *</label>
+            <input id="inputTanggal" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputNomor" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat</label>
+            <input id="inputNomor" type="text" placeholder="Contoh: 421.2/108/2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="inputKategori" class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="inputKategori" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+              <option value="Dinas">Dinas</option>
+              <option value="Undangan">Undangan</option>
+              <option value="SK / Tugas">SK / Tugas</option>
+              <option value="Permohonan">Permohonan</option>
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputJudul" class="block text-xs font-semibold text-slate-700 mb-1">Judul / Perihal Surat *</label>
+          <input id="inputJudul" type="text" required placeholder="Perihal surat..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label id="labelInstansi" for="inputInstansi" class="block text-xs font-semibold text-slate-700 mb-1">Asal / Pengirim Surat</label>
+          <input id="inputInstansi" type="text" placeholder="Nama instansi / tujuan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label for="inputKeterangan" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+          <textarea id="inputKeterangan" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Lampiran (Disimpan ke Google Drive)</label>
+          <input id="inputLampiran" type="file" accept="image/*" class="w-full text-xs text-slate-600" />
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <button id="btnCancelForm" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+          <button id="btnSubmitForm" type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Hapus Agenda Surat?</h3>
+      <p id="deleteConfirmText" class="text-sm text-slate-600"></p>
+      <div class="flex items-center gap-2">
+        <button id="btnCancelDelete" type="button" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-semibold">Batal</button>
+        <button id="btnConfirmDelete" type="button" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+    const API_URL = "<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Surat - SDN Cancung 1 Bubulan</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="theme-color" content="#4f46e5" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Layar Login -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <img id="loginLogo" src="icon.png" alt="Logo SDN Cancung 1"
+          class="w-16 h-16 mx-auto rounded-full object-cover border border-slate-200 shadow-sm" />
+        <h1 class="text-lg font-bold text-slate-900">AGENDA SURAT DIGITAL</h1>
+        <p class="text-xs font-medium text-slate-500">SD NEGERI CANCUNG 1 BUBULAN</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginEmailInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Email PTK Terdaftar (Google / belajar.id)
+          </label>
+          <input id="loginEmailInput" type="email" required placeholder="nama@guru.sd.belajar.id"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></p>
+        <button id="btnLoginSubmit" type="submit"
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-slate-400">
+        Hanya akun PTK yang terdaftar di database sekolah yang dapat mengakses aplikasi ini.
+      </p>
+    </div>
+  </div>
+
+  <!-- Aplikasi Utama -->
+  <div id="mainApp" class="hidden">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="headerLogo" src="icon.png" alt="Logo SDN Cancung 1"
+            class="w-10 h-10 rounded-full object-cover shrink-0 border border-slate-200 shadow-sm" />
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">APLIKASI AGENDA SURAT — SDN CANCUNG 1</h1>
+            <p id="userBadge" class="text-xs text-indigo-600 font-medium truncate">Memuat data...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnLogout" type="button" title="Ganti Akun"
+            class="px-2.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-600">
+            Ganti Akun
+          </button>
+          <button id="btnOpenForm" type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Catat Surat</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+      <section class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">Total Surat</span>
+          <p id="statTotal" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-emerald-200 p-3.5 shadow-sm">
+          <span class="text-xs font-medium text-emerald-700">Surat Masuk</span>
+          <p id="statMasuk" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-sky-200 p-3.5 shadow-sm">
+          <span class="text-xs font-medium text-sky-700">Surat Keluar</span>
+          <p id="statKeluar" class="text-xl sm:text-2xl font-bold text-sky-700 mt-1">0</p>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Cari judul, nomor surat, penginput, atau instansi..."
+              class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="btnExportCsv" type="button"
+            class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+            <span>Ekspor Excel</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-filter="SEMUA" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Semua</button>
+            <button type="button" data-filter="MASUK" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Surat Masuk</button>
+            <button type="button" data-filter="KELUAR" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Surat Keluar</button>
+          </div>
+          <span id="resultCount" class="text-xs text-slate-500">Memuat data...</span>
+        </div>
+      </section>
+
+      <section id="suratList" class="space-y-3 pb-10"></section>
+    </main>
+  </div>
+
+  <!-- Modal Form -->
+  <div id="formModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="formTitle" class="text-base font-bold text-slate-900">Catat Agenda Surat</h2>
+        <button id="btnCloseForm" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="suratForm" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="editId" value="" />
+        <input type="hidden" id="existingLampiran" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Surat *</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnTypeMasuk"
+              class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-sm font-semibold">Surat Masuk</button>
+            <button type="button" id="btnTypeKeluar"
+              class="py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-semibold">Surat Keluar</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penginput (Otomatis)</label>
+            <input id="inputPenginput" type="text" readonly class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-300 rounded-lg text-slate-600" />
+          </div>
+          <div>
+            <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat *</label>
+            <input id="inputTanggal" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputNomor" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat</label>
+            <input id="inputNomor" type="text" placeholder="Contoh: 421.2/108/2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="inputKategori" class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="inputKategori" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+              <option value="Dinas">Dinas</option>
+              <option value="Undangan">Undangan</option>
+              <option value="SK / Tugas">SK / Tugas</option>
+              <option value="Permohonan">Permohonan</option>
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputJudul" class="block text-xs font-semibold text-slate-700 mb-1">Judul / Perihal Surat *</label>
+          <input id="inputJudul" type="text" required placeholder="Perihal surat..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label id="labelInstansi" for="inputInstansi" class="block text-xs font-semibold text-slate-700 mb-1">Asal / Pengirim Surat</label>
+          <input id="inputInstansi" type="text" placeholder="Nama instansi / tujuan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label for="inputKeterangan" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+          <textarea id="inputKeterangan" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Lampiran (Disimpan ke Google Drive)</label>
+          <input id="inputLampiran" type="file" accept="image/*" class="w-full text-xs text-slate-600" />
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <button id="btnCancelForm" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+          <button id="btnSubmitForm" type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Hapus Agenda Surat?</h3>
+      <p id="deleteConfirmText" class="text-sm text-slate-600"></p>
+      <div class="flex items-center gap-2">
+        <button id="btnCancelDelete" type="button" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-semibold">Batal</button>
+        <button id="btnConfirmDelete" type="button" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+    const API_URL = "PASTE_URL_WEB_APP_ANDA_DISINI";
+
+    // Daftarkan Service Worker untuk PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(err => console.log("SW gagal:", err));
+      });
+    }
+
+    let state = {
+      email: localStorage.getItem("sdnc1_ptk_email") || "",
+      user: { email: "", nama: "", role: "" },
+      suratList: [],
+      filter: "SEMUA",
+      search: "",
+      formJenis: "MASUK",
+      lampiranBase64: "",
+      lampiranMime: "",
+      deleteId: null
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function setFormJenis(jenis) {
+      state.formJenis = jenis;
+      const bM = document.getElementById("btnTypeMasuk");
+      const bK = document.getElementById("btnTypeKeluar");
+      const lI = document.getElementById("labelInstansi");
+      if (jenis === "MASUK") {
+        bM.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-sm font-semibold";
+        bK.className = "py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-semibold";
+        lI.textContent = "Asal / Pengirim Surat";
+      } else {
+        bK.className = "py-2.5 px-3 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-800 text-sm font-semibold";
+        bM.className = "py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-semibold";
+        lI.textContent = "Tujuan / Penerima Surat";
+      }
+    }
+
+    function render() {
+      document.getElementById("userBadge").textContent = `${state.user.nama} (${state.user.role}) • ${state.user.email}`;
+      document.getElementById("statTotal").textContent = state.suratList.length;
+      document.getElementById("statMasuk").textContent = state.suratList.filter(s => s.jenis === "MASUK").length;
+      document.getElementById("statKeluar").textContent = state.suratList.filter(s => s.jenis === "KELUAR").length;
+
+      const q = state.search.toLowerCase();
+      const filtered = state.suratList.filter(s => {
+        const okFilter = state.filter === "SEMUA" || s.jenis === state.filter;
+        const okSearch = !q ||
+          (s.judul || "").toLowerCase().includes(q) ||
+          (s.nomor || "").toLowerCase().includes(q) ||
+          (s.penginput || "").toLowerCase().includes(q) ||
+          (s.instansi || "").toLowerCase().includes(q);
+        return okFilter && okSearch;
+      });
+
+      document.getElementById("resultCount").textContent = `Menampilkan ${filtered.length} surat`;
+      const el = document.getElementById("suratList");
+
+      if (filtered.length === 0) {
+        el.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada data surat yang sesuai.</div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      el.innerHTML = filtered.map(s => {
+        const isMasuk = s.jenis === "MASUK";
+        const canEdit = state.user.role === "Operator Sekolah" || (s.emailPenginput || "").toLowerCase() === state.user.email.toLowerCase();
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isMasuk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200'}">
+                  ${isMasuk ? 'SURAT MASUK' : 'SURAT KELUAR'}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(s.kategori)}</span>
+              </div>
+              <span class="text-xs text-slate-500">${escapeHtml(s.tanggal)}</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(s.judul)}</h3>
+            <div class="mt-1.5 text-xs text-slate-600 space-y-0.5">
+              ${s.nomor ? `<p>No: ${escapeHtml(s.nomor)}</p>` : ''}
+              ${s.instansi ? `<p>${isMasuk ? 'Dari' : 'Kepada'}: ${escapeHtml(s.instansi)}</p>` : ''}
+              <p>Penginput: ${escapeHtml(s.penginput)}</p>
+              ${s.keterangan ? `<p class="italic text-slate-500">"${escapeHtml(s.keterangan)}"</p>` : ''}
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center">
+              <div>
+                ${s.lampiran ? `<a href="${escapeHtml(s.lampiran)}" target="_blank" class="text-xs font-semibold text-indigo-600 hover:underline">Lihat Lampiran Drive</a>` : '<span class="text-[11px] text-slate-400">Tanpa lampiran</span>'}
+              </div>
+              ${canEdit ? `
+                <div class="flex gap-2">
+                  <button type="button" data-action="edit" data-id="${s.id}" class="text-xs font-medium text-slate-600 hover:text-indigo-600">Edit</button>
+                  <button type="button" data-action="delete" data-id="${s.id}" class="text-xs font-medium text-rose-600 hover:underline">Hapus</button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    async function loadInitialData(emailToVerify) {
+      const res = await fetch(`${API_URL}?email=${encodeURIComponent(emailToVerify)}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal memuat data");
+      state.email = emailToVerify;
+      localStorage.setItem("sdnc1_ptk_email", emailToVerify);
+      state.user = json.data.user;
+      state.suratList = json.data.suratList;
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      render();
+    }
+
+    function openForm(item = null) {
+      document.getElementById("formModal").classList.remove("hidden");
+      state.lampiranBase64 = "";
+      state.lampiranMime = "";
+      document.getElementById("inputLampiran").value = "";
+
+      if (item) {
+        document.getElementById("formTitle").textContent = "Edit Agenda Surat";
+        document.getElementById("editId").value = item.id;
+        document.getElementById("existingLampiran").value = item.lampiran || "";
+        setFormJenis(item.jenis);
+        document.getElementById("inputPenginput").value = item.penginput;
+        document.getElementById("inputTanggal").value = item.tanggal;
+        document.getElementById("inputNomor").value = item.nomor;
+        document.getElementById("inputKategori").value = item.kategori;
+        document.getElementById("inputJudul").value = item.judul;
+        document.getElementById("inputInstansi").value = item.instansi;
+        document.getElementById("inputKeterangan").value = item.keterangan;
+      } else {
+        document.getElementById("formTitle").textContent = "Catat Agenda Surat";
+        document.getElementById("editId").value = "";
+        document.getElementById("existingLampiran").value = "";
+        setFormJenis("MASUK");
+        document.getElementById("inputPenginput").value = state.user.nama;
+        document.getElementById("inputTanggal").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("inputNomor").value = "";
+        document.getElementById("inputKategori").value = "Dinas";
+        document.getElementById("inputJudul").value = "";
+        document.getElementById("inputInstansi").value = "";
+        document.getElementById("inputKeterangan").value = "";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const btn = document.getElementById("btnLoginSubmit");
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+      try {
+        await loadInitialData(email);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Aplikasi";
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem("sdnc1_ptk_email");
+      state.email = "";
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    });
+
+    document.getElementById("btnOpenForm").addEventListener("click", () => openForm(null));
+    document.getElementById("btnCloseForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
+    document.getElementById("btnCancelForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
+    document.getElementById("btnTypeMasuk").addEventListener("click", () => setFormJenis("MASUK"));
+    document.getElementById("btnTypeKeluar").addEventListener("click", () => setFormJenis("KELUAR"));
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = b.dataset.filter === state.filter
+            ? "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+            : "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700";
+        });
+        render();
+      });
+    });
+
+    document.getElementById("inputLampiran").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = reader.result.split(",");
+        state.lampiranMime = f.type || "image/jpeg";
+        state.lampiranBase64 = res[1] || "";
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById("suratForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitForm");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const payload = {
+        id: document.getElementById("editId").value,
+        jenis: state.formJenis,
+        tanggal: document.getElementById("inputTanggal").value,
+        nomor: document.getElementById("inputNomor").value.trim(),
+        kategori: document.getElementById("inputKategori").value,
+        judul: document.getElementById("inputJudul").value.trim(),
+        instansi: document.getElementById("inputInstansi").value.trim(),
+        keterangan: document.getElementById("inputKeterangan").value.trim(),
+        lampiranExisting: document.getElementById("existingLampiran").value,
+        lampiranBase64: state.lampiranBase64,
+        lampiranMime: state.lampiranMime
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save", email: state.email, payload: payload })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        state.user = json.data.user;
+        state.suratList = json.data.suratList;
+        document.getElementById("formModal").classList.add("hidden");
+        render();
+        showToast("Agenda surat tersimpan ke Google Sheets");
+      } catch (err) {
+        showToast("Gagal: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan";
+      }
+    });
+
+    document.getElementById("suratList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const item = state.suratList.find(s => s.id === btn.dataset.id);
+      if (!item) return;
+
+      if (btn.dataset.action === "edit") {
+        openForm(item);
+      } else if (btn.dataset.action === "delete") {
+        state.deleteId = item.id;
+        document.getElementById("deleteConfirmText").textContent = `Hapus surat "${item.judul}"?`;
+        document.getElementById("deleteModal").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnCancelDelete").addEventListener("click", () => {
+      state.deleteId = null;
+      document.getElementById("deleteModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmDelete").addEventListener("click", async () => {
+      if (!state.deleteId) return;
+      const id = state.deleteId;
+      document.getElementById("deleteModal").classList.add("hidden");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", email: state.email, id: id })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        state.suratList = json.data.suratList;
+        render();
+        showToast("Surat dihapus");
+      } catch (err) {
+        showToast("Gagal: " + err.message);
+      }
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") {
+        showToast("Library Excel sedang dimuat, coba lagi.");
+        return;
+      }
+      const rows = state.suratList.map((s, i) => ({
+        "No": i + 1,
+        "Jenis Surat": s.jenis === "MASUK" ? "Surat Masuk" : "Surat Keluar",
+        "Nomor Surat": s.nomor || "-",
+        "Judul / Perihal Surat": s.judul || "-",
+        "Tanggal Surat": s.tanggal || "-",
+        "Pengirim / Tujuan": s.instansi || "-",
+        "Kategori": s.kategori || "-",
+        "Nama Penginput": s.penginput || "-",
+        "Keterangan": s.keterangan || "-",
+        "Lampiran Drive": s.lampiran || "-"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 5 }, { wch: 14 }, { wch: 24 }, { wch: 36 }, { wch: 14 },
+        { wch: 26 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 35 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Agenda Surat");
+      XLSX.writeFile(wb, "rekap_agenda_surat_sdn_cancung_1.xlsx");
+      showToast("File Excel (.xlsx) berhasil diunduh");
+    });
+
+    // Inisialisasi saat aplikasi dibuka
+    if (state.email) {
+      loadInitialData(state.email).catch(() => {
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+      });
+    } else {
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>";
+
+    // Daftarkan Service Worker untuk PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(err => console.log("SW gagal:", err));
+      });
+    }
+
+    let state = {
+      email: localStorage.getItem("sdnc1_ptk_email") || "",
+      user: { email: "", nama: "", role: "" },
+      suratList: [],
+      filter: "SEMUA",
+      search: "",
+      formJenis: "MASUK",
+      lampiranBase64: "",
+      lampiranMime: "",
+      deleteId: null
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function setFormJenis(jenis) {
+      state.formJenis = jenis;
+      const bM = document.getElementById("btnTypeMasuk");
+      const bK = document.getElementById("btnTypeKeluar");
+      const lI = document.getElementById("labelInstansi");
+      if (jenis === "MASUK") {
+        bM.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-sm font-semibold";
+        bK.className = "py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-semibold";
+        lI.textContent = "Asal / Pengirim Surat";
+      } else {
+        bK.className = "py-2.5 px-3 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-800 text-sm font-semibold";
+        bM.className = "py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-semibold";
+        lI.textContent = "Tujuan / Penerima Surat";
+      }
+    }
+
+    function render() {
+      document.getElementById("userBadge").textContent = `${state.user.nama} (${state.user.role}) • ${state.user.email}`;
+      document.getElementById("statTotal").textContent = state.suratList.length;
+      document.getElementById("statMasuk").textContent = state.suratList.filter(s => s.jenis === "MASUK").length;
+      document.getElementById("statKeluar").textContent = state.suratList.filter(s => s.jenis === "KELUAR").length;
+
+      const q = state.search.toLowerCase();
+      const filtered = state.suratList.filter(s => {
+        const okFilter = state.filter === "SEMUA" || s.jenis === state.filter;
+        const okSearch = !q ||
+          (s.judul || "").toLowerCase().includes(q) ||
+          (s.nomor || "").toLowerCase().includes(q) ||
+          (s.penginput || "").toLowerCase().includes(q) ||
+          (s.instansi || "").toLowerCase().includes(q);
+        return okFilter && okSearch;
+      });
+
+      document.getElementById("resultCount").textContent = `Menampilkan ${filtered.length} surat`;
+      const el = document.getElementById("suratList");
+
+      if (filtered.length === 0) {
+        el.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada data surat yang sesuai.</div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      el.innerHTML = filtered.map(s => {
+        const isMasuk = s.jenis === "MASUK";
+        const canEdit = state.user.role === "Operator Sekolah" || (s.emailPenginput || "").toLowerCase() === state.user.email.toLowerCase();
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isMasuk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200'}">
+                  ${isMasuk ? 'SURAT MASUK' : 'SURAT KELUAR'}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(s.kategori)}</span>
+              </div>
+              <span class="text-xs text-slate-500">${escapeHtml(s.tanggal)}</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(s.judul)}</h3>
+            <div class="mt-1.5 text-xs text-slate-600 space-y-0.5">
+              ${s.nomor ? `<p>No: ${escapeHtml(s.nomor)}</p>` : ''}
+              ${s.instansi ? `<p>${isMasuk ? 'Dari' : 'Kepada'}: ${escapeHtml(s.instansi)}</p>` : ''}
+              <p>Penginput: ${escapeHtml(s.penginput)}</p>
+              ${s.keterangan ? `<p class="italic text-slate-500">"${escapeHtml(s.keterangan)}"</p>` : ''}
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center">
+              <div>
+                ${s.lampiran ? `<a href="${escapeHtml(s.lampiran)}" target="_blank" class="text-xs font-semibold text-indigo-600 hover:underline">Lihat Lampiran Drive</a>` : '<span class="text-[11px] text-slate-400">Tanpa lampiran</span>'}
+              </div>
+              ${canEdit ? `
+                <div class="flex gap-2">
+                  <button type="button" data-action="edit" data-id="${s.id}" class="text-xs font-medium text-slate-600 hover:text-indigo-600">Edit</button>
+                  <button type="button" data-action="delete" data-id="${s.id}" class="text-xs font-medium text-rose-600 hover:underline">Hapus</button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    async function loadInitialData(emailToVerify) {
+      const res = await fetch(`${API_URL}?email=${encodeURIComponent(emailToVerify)}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal memuat data");
+      state.email = emailToVerify;
+      localStorage.setItem("sdnc1_ptk_email", emailToVerify);
+      state.user = json.data.user;
+      state.suratList = json.data.suratList;
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      render();
+    }
+
+    function openForm(item = null) {
+      document.getElementById("formModal").classList.remove("hidden");
+      state.lampiranBase64 = "";
+      state.lampiranMime = "";
+      document.getElementById("inputLampiran").value = "";
+
+      if (item) {
+        document.getElementById("formTitle").textContent = "Edit Agenda Surat";
+        document.getElementById("editId").value = item.id;
+        document.getElementById("existingLampiran").value = item.lampiran || "";
+        setFormJenis(item.jenis);
+        document.getElementById("inputPenginput").value = item.penginput;
+        document.getElementById("inputTanggal").value = item.tanggal;
+        document.getElementById("inputNomor").value = item.nomor;
+        document.getElementById("inputKategori").value = item.kategori;
+        document.getElementById("inputJudul").value = item.judul;
+        document.getElementById("inputInstansi").value = item.instansi;
+        document.getElementById("inputKeterangan").value = item.keterangan;
+      } else {
+        document.getElementById("formTitle").textContent = "Catat Agenda Surat";
+        document.getElementById("editId").value = "";
+        document.getElementById("existingLampiran").value = "";
+        setFormJenis("MASUK");
+        document.getElementById("inputPenginput").value = state.user.nama;
+        document.getElementById("inputTanggal").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("inputNomor").value = "";
+        document.getElementById("inputKategori").value = "Dinas";
+        document.getElementById("inputJudul").value = "";
+        document.getElementById("inputInstansi").value = "";
+        document.getElementById("inputKeterangan").value = "";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const btn = document.getElementById("btnLoginSubmit");
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+      try {
+        await loadInitialData(email);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Aplikasi";
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem("sdnc1_ptk_email");
+      state.email = "";
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    });
+
+    document.getElementById("btnOpenForm").addEventListener("click", () => openForm(null));
+    document.getElementById("btnCloseForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
+    document.getElementById("btnCancelForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
+    document.getElementById("btnTypeMasuk").addEventListener("click", () => setFormJenis("MASUK"));
+    document.getElementById("btnTypeKeluar").addEventListener("click", () => setFormJenis("KELUAR"));
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = b.dataset.filter === state.filter
+            ? "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+            : "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700";
+        });
+        render();
+      });
+    });
+
+    document.getElementById("inputLampiran").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = reader.result.split(",");
+        state.lampiranMime = f.type || "image/jpeg";
+        state.lampiranBase64 = res[1] || "";
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById("suratForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitForm");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const payload = {
+        id: document.getElementById("editId").value,
+        jenis: state.formJenis,
+        tanggal: document.getElementById("inputTanggal").value,
+        nomor: document.getElementById("inputNomor").value.trim(),
+        kategori: document.getElementById("inputKategori").value,
+        judul: document.getElementById("inputJudul").value.trim(),
+        instansi: document.getElementById("inputInstansi").value.trim(),
+        keterangan: document.getElementById("inputKeterangan").value.trim(),
+        lampiranExisting: document.getElementById("existingLampiran").value,
+        lampiranBase64: state.lampiranBase64,
+        lampiranMime: state.lampiranMime
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save", email: state.email, payload: payload })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        state.user = json.data.user;
+        state.suratList = json.data.suratList;
+        document.getElementById("formModal").classList.add("hidden");
+        render();
+        showToast("Agenda surat tersimpan ke Google Sheets");
+      } catch (err) {
+        showToast("Gagal: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan";
+      }
+    });
+
+    document.getElementById("suratList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const item = state.suratList.find(s => s.id === btn.dataset.id);
+      if (!item) return;
+
+      if (btn.dataset.action === "edit") {
+        openForm(item);
+      } else if (btn.dataset.action === "delete") {
+        state.deleteId = item.id;
+        document.getElementById("deleteConfirmText").textContent = `Hapus surat "${item.judul}"?`;
+        document.getElementById("deleteModal").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnCancelDelete").addEventListener("click", () => {
+      state.deleteId = null;
+      document.getElementById("deleteModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmDelete").addEventListener("click", async () => {
+      if (!state.deleteId) return;
+      const id = state.deleteId;
+      document.getElementById("deleteModal").classList.add("hidden");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", email: state.email, id: id })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        state.suratList = json.data.suratList;
+        render();
+        showToast("Surat dihapus");
+      } catch (err) {
+        showToast("Gagal: " + err.message);
+      }
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") {
+        showToast("Library Excel sedang dimuat, coba lagi.");
+        return;
+      }
+      const rows = state.suratList.map((s, i) => ({
+        "No": i + 1,
+        "Jenis Surat": s.jenis === "MASUK" ? "Surat Masuk" : "Surat Keluar",
+        "Nomor Surat": s.nomor || "-",
+        "Judul / Perihal Surat": s.judul || "-",
+        "Tanggal Surat": s.tanggal || "-",
+        "Pengirim / Tujuan": s.instansi || "-",
+        "Kategori": s.kategori || "-",
+        "Nama Penginput": s.penginput || "-",
+        "Keterangan": s.keterangan || "-",
+        "Lampiran Drive": s.lampiran || "-"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 5 }, { wch: 14 }, { wch: 24 }, { wch: 36 }, { wch: 14 },
+        { wch: 26 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 35 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Agenda Surat");
+      XLSX.writeFile(wb, "rekap_agenda_surat_sdn_cancung_1.xlsx");
+      showToast("File Excel (.xlsx) berhasil diunduh");
+    });
+
+    // Inisialisasi saat aplikasi dibuka
+    if (state.email) {
+      loadInitialData(state.email).catch(() => {
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+      });
+    } else {
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>

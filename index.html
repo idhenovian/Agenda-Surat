@@ -180,7 +180,7 @@
                 <th class="py-3 px-3">Nomor Surat</th>
                 <th class="py-3 px-3">Perihal / Judul</th>
                 <th class="py-3 px-3">Instansi</th>
-                <th class="py-3 px-3">Lampiran</th>
+                <th class="py-3 px-3">Lampiran & Lokasi</th>
                 <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
             </thead>
@@ -206,6 +206,7 @@
       <form id="suratForm" onsubmit="submitSurat(event)" class="space-y-3 text-sm">
         <input type="hidden" id="editId" />
         <input type="hidden" id="lampiranExisting" />
+        <input type="hidden" id="fLokasi" />
 
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -251,6 +252,17 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Tambahan</label>
           <textarea id="fKeterangan" rows="2" placeholder="Catatan opsional..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+        </div>
+
+        <!-- Kotak Status Lokasi GPS Otomatis -->
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-emerald-900">Lokasi Input (GPS Otomatis)</p>
+            <p id="lokasiStatusText" class="text-[11px] text-emerald-700 truncate">Mendeteksi titik lokasi...</p>
+          </div>
+          <button type="button" onclick="deteksiLokasiGPS()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition">
+            Perbarui Lokasi
+          </button>
         </div>
 
         <div>
@@ -358,7 +370,7 @@
             <p id="rekapDocPeriod" class="text-xs font-semibold uppercase mt-0.5">PERIODE BULAN DESEMBER TAHUN 2026</p>
           </div>
 
-          <!-- Tabel Rekap Proporsional A4 (Nomor Surat Otomatis Turun Baris jika Panjang) -->
+          <!-- Tabel Rekap Proporsional A4 -->
           <table class="w-full table-fixed border-collapse border border-black text-[11px]">
             <thead>
               <tr class="bg-slate-100">
@@ -486,6 +498,48 @@
       return r.includes("kepala") || r.includes("operator");
     }
 
+    // Memisahkan teks keterangan bersih dan tag koordinat [Lokasi: lat, lng]
+    function parseKeteranganDanLokasi(item) {
+      const rawKet = String(item.keterangan || "");
+      const match = rawKet.match(/\[Lokasi:\s*([^\]]+)\]/i);
+      const lokasi = item.lokasi || (match ? match[1].trim() : "");
+      const ketBersih = rawKet.replace(/\s*\[Lokasi:\s*[^\]]+\]/gi, "").trim();
+      return { ketBersih, lokasi };
+    }
+
+    // Fungsi deteksi GPS HP/Laptop
+    function deteksiLokasiGPS() {
+      const statusEl = document.getElementById("lokasiStatusText");
+      const inputLokasi = document.getElementById("fLokasi");
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Perangkat tidak mendukung GPS";
+        return;
+      }
+
+      statusEl.textContent = "Mendeteksi titik lokasi GPS...";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const koordinat = `${lat}, ${lng}`;
+          inputLokasi.value = koordinat;
+          statusEl.textContent = `Terdeteksi: ${koordinat}`;
+        },
+        (err) => {
+          if (!inputLokasi.value) {
+            statusEl.textContent = "Lokasi belum aktif (Izinkan akses GPS di HP)";
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+
     function renderData() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const jenisFilter = document.getElementById("filterJenis").value;
@@ -514,12 +568,18 @@
       const isAdmin = hasFullAdminAccess();
 
       cardContainer.innerHTML = filtered.map((item, idx) => {
+        const { ketBersih, lokasi } = parseKeteranganDanLokasi(item);
+
         const badge = item.jenis === "MASUK"
           ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">SURAT MASUK</span>`
           : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">SURAT KELUAR</span>`;
 
         const lampiranBtn = item.lampiran
           ? `<a href="${item.lampiran}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">Lihat File</a>`
+          : ``;
+
+        const lokasiBtn = lokasi && lokasi.includes(",")
+          ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(lokasi)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">Lihat Lokasi</a>`
           : ``;
 
         const canEdit = isAdmin || (currentUser && item.emailPenginput.toLowerCase() === currentUser.email.toLowerCase());
@@ -545,12 +605,13 @@
 
             <div class="text-xs text-slate-600 space-y-0.5 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
               <p><span class="text-slate-400">Instansi:</span> <span class="font-medium text-slate-800">${item.instansi}</span></p>
-              ${item.keterangan ? `<p><span class="text-slate-400">Ket:</span> ${item.keterangan}</p>` : ""}
+              ${ketBersih ? `<p><span class="text-slate-400">Ket:</span> ${ketBersih}</p>` : ""}
               <p><span class="text-slate-400">Penginput:</span> ${item.penginput}</p>
+              ${lokasi ? `<p><span class="text-slate-400">Koordinat:</span> <span class="font-mono text-[11px] text-emerald-700">${lokasi}</span></p>` : ""}
             </div>
 
-            <div class="flex items-center justify-between pt-1">
-              <div>${lampiranBtn}</div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">${lampiranBtn}${lokasiBtn}</div>
               <div class="flex items-center gap-1.5">${actionBtns}</div>
             </div>
           </div>
@@ -568,12 +629,22 @@
       const isAdmin = hasFullAdminAccess();
 
       tbody.innerHTML = filtered.map((item, idx) => {
+        const { lokasi } = parseKeteranganDanLokasi(item);
+
         const badge = item.jenis === "MASUK"
           ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">MASUK</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">KELUAR</span>`;
 
         const lampiranBtn = item.lampiran
-          ? `<a href="${item.lampiran}" target="_blank" class="text-blue-600 underline text-xs font-medium">Lihat File</a>`
+          ? `<a href="${item.lampiran}" target="_blank" class="text-blue-600 underline text-xs font-medium block">Lihat File</a>`
+          : ``;
+
+        const lokasiBtn = lokasi && lokasi.includes(",")
+          ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(lokasi)}" target="_blank" class="text-emerald-600 underline text-xs font-medium block mt-0.5">Lihat Lokasi</a>`
+          : ``;
+
+        const mediaCell = (lampiranBtn || lokasiBtn)
+          ? `${lampiranBtn}${lokasiBtn}`
           : `<span class="text-slate-400 text-xs">-</span>`;
 
         const canEdit = isAdmin || (currentUser && item.emailPenginput.toLowerCase() === currentUser.email.toLowerCase());
@@ -593,7 +664,7 @@
               <div class="text-[11px] text-slate-400">Oleh: ${item.penginput}</div>
             </td>
             <td class="py-3 px-3">${item.instansi}</td>
-            <td class="py-3 px-3">${lampiranBtn}</td>
+            <td class="py-3 px-3">${mediaCell}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">${actionBtns}</td>
           </tr>
         `;
@@ -605,10 +676,12 @@
       document.getElementById("suratForm").reset();
       document.getElementById("editId").value = "";
       document.getElementById("lampiranExisting").value = "";
+      document.getElementById("fLokasi").value = "";
       document.getElementById("existingFileInfo").classList.add("hidden");
       document.getElementById("fTanggal").value = new Date().toISOString().split("T")[0];
       document.getElementById("formModal").classList.remove("hidden");
       document.getElementById("formModal").classList.add("flex");
+      deteksiLokasiGPS();
     }
 
     function closeFormModal() {
@@ -620,6 +693,8 @@
       const item = allSurat.find(s => String(s.id) === String(id));
       if (!item) return;
 
+      const { ketBersih, lokasi } = parseKeteranganDanLokasi(item);
+
       document.getElementById("formModalTitle").textContent = "Edit Agenda Surat";
       document.getElementById("editId").value = item.id;
       document.getElementById("fJenis").value = item.jenis;
@@ -628,8 +703,16 @@
       document.getElementById("fKategori").value = item.kategori || "Dinas";
       document.getElementById("fJudul").value = item.judul;
       document.getElementById("fInstansi").value = item.instansi;
-      document.getElementById("fKeterangan").value = item.keterangan || "";
+      document.getElementById("fKeterangan").value = ketBersih;
       document.getElementById("lampiranExisting").value = item.lampiran || "";
+      document.getElementById("fLokasi").value = lokasi;
+
+      const statusEl = document.getElementById("lokasiStatusText");
+      if (lokasi) {
+        statusEl.textContent = `Tersimpan: ${lokasi}`;
+      } else {
+        deteksiLokasiGPS();
+      }
 
       const infoEl = document.getElementById("existingFileInfo");
       if (item.lampiran) {
@@ -671,6 +754,12 @@
           lampiranMime = converted.mime;
         }
 
+        const ketManual = document.getElementById("fKeterangan").value.trim();
+        const lokasiVal = document.getElementById("fLokasi").value.trim();
+        const keteranganGabung = lokasiVal
+          ? (ketManual ? `${ketManual} [Lokasi: ${lokasiVal}]` : `[Lokasi: ${lokasiVal}]`)
+          : ketManual;
+
         const payload = {
           id: document.getElementById("editId").value,
           jenis: document.getElementById("fJenis").value,
@@ -679,7 +768,8 @@
           kategori: document.getElementById("fKategori").value,
           judul: document.getElementById("fJudul").value.trim(),
           instansi: document.getElementById("fInstansi").value.trim(),
-          keterangan: document.getElementById("fKeterangan").value.trim(),
+          keterangan: keteranganGabung,
+          lokasi: lokasiVal,
           lampiranExisting: document.getElementById("lampiranExisting").value,
           lampiranBase64,
           lampiranMime
@@ -781,17 +871,20 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map((item, i) => `
-        <tr>
-          <td class="border border-black px-1.5 py-1 text-center align-top">${i + 1}</td>
-          <td class="border border-black px-1.5 py-1 text-center align-top">${item.jenis}</td>
-          <td class="border border-black px-1.5 py-1 text-center align-top whitespace-nowrap">${item.tanggal}</td>
-          <td class="border border-black px-2 py-1 align-top break-all">${item.nomor}</td>
-          <td class="border border-black px-2 py-1 align-top break-words">${item.judul}</td>
-          <td class="border border-black px-2 py-1 align-top break-words">${item.instansi}</td>
-          <td class="border border-black px-1.5 py-1 align-top break-words">${item.keterangan || "-"}</td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = filtered.map((item, i) => {
+        const { ketBersih } = parseKeteranganDanLokasi(item);
+        return `
+          <tr>
+            <td class="border border-black px-1.5 py-1 text-center align-top">${i + 1}</td>
+            <td class="border border-black px-1.5 py-1 text-center align-top">${item.jenis}</td>
+            <td class="border border-black px-1.5 py-1 text-center align-top whitespace-nowrap">${item.tanggal}</td>
+            <td class="border border-black px-2 py-1 align-top break-all">${item.nomor}</td>
+            <td class="border border-black px-2 py-1 align-top break-words">${item.judul}</td>
+            <td class="border border-black px-2 py-1 align-top break-words">${item.instansi}</td>
+            <td class="border border-black px-1.5 py-1 align-top break-words">${ketBersih || "-"}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     async function downloadExcelServer() {

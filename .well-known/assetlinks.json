@@ -1,25 +1,14 @@
-Alias name: sdncancung1
-Creation date: 12 Des 2026
-Entry type: PrivateKeyEntry
-Certificate chain length: 1
-Certificate[1]:
-Owner: CN=SD Negeri Cancung 1 Bubulan, OU=IT Sekolah, O=Dinas Pendidikan Kabupaten Bojonegoro, L=Bojonegoro, ST=Jawa Timur, C=ID
-Issuer: CN=SD Negeri Cancung 1 Bubulan, OU=IT Sekolah, O=Dinas Pendidikan Kabupaten Bojonegoro, L=Bojonegoro, ST=Jawa Timur, C=ID
-Serial number: 7814253265a163e2
-Valid from: Sat Dec 12 16:50:53 WIB 2026 until: Wed Dec 06 16:50:53 WIB 2051
-Certificate fingerprints:
-         SHA1: 6B:47:3F:73:AF:9B:5E:EF:3F:91:2B:24:8F:AC:26:F0:95:13:6F:06
-         SHA256: BA:E5:0F:2A:D6:27:3C:0C:08:A2:21:98:A1:D0:3B:BC:82:02:E9:CF:C6:1F:B7:4E:D7:21:67:75:8F:59:24:14
-Signature algorithm name: SHA256withRSA
-Subject Public Key Algorithm: 2048-bit RSA key
-Version: 3
-
-Extensions: 
-
-#1: ObjectId: 2.5.29.14 Criticality=false
-SubjectKeyIdentifier [
-KeyIdentifier [
-0000: 76 9C 7B 2C 93 B6 92 F7   4A 03 52 9E 14 BC 05 9D  v..,....J.R.....
-0010: B8 F3 7C 19                                        ....
-]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.webaplikasi",
+      "sha256_cert_fingerprints": [
+        "BA:E5:0F:2A:D6:27:3C:0C:08:A2:21:98:A1:D0:3B:BC:82:02:E9:CF:C6:1F:B7:4E:D7:21:67:75:8F:59:24:14"
+      ]
+    }
+  }
 ]

@@ -58,8 +58,23 @@
         Silakan masuk menggunakan akun Google atau akun <strong>belajar.id</strong> yang terdaftar pada Database PTK sekolah.
       </p>
 
-      <!-- Tombol Resmi Google Identity Services -->
-      <div class="flex justify-center my-4">
+      <!-- Tombol Native Khusus APK Capacitor -->
+      <div id="nativeLoginWrap" class="hidden my-4">
+        <button type="button" onclick="loginNativeGoogle()" class="w-full flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-md transition">
+          <span class="bg-white p-1.5 rounded-md flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+          </span>
+          <span>Login dengan Akun belajar.id / Google</span>
+        </button>
+      </div>
+
+      <!-- Tombol Resmi Google Identity Services (Khusus Browser Web) -->
+      <div id="webLoginWrap" class="flex justify-center my-4">
         <div id="g_id_onload"
              data-client_id="227901807148-drcvc2gm8borb004gu2j8u2lbs2v0eir.apps.googleusercontent.com"
              data-context="signin"
@@ -136,7 +151,7 @@
           <p class="text-xs text-slate-500">Surat Keluar</p>
           <p id="statKeluar" class="text-2xl font-bold text-blue-600 mt-0.5">0</p>
         </div>
-        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-2">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-2">
           <button onclick="openFormModal()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow transition">
             + Tambah Surat
           </button>
@@ -266,9 +281,21 @@
           </button>
         </div>
 
+        <!-- Dua Pilihan Lampiran: Foto Kamera Langsung & Pilih File / PDF -->
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto / Scan Lampiran (Opsional)</label>
-          <input type="file" id="fLampiran" accept="image/*,application/pdf" class="w-full text-xs border border-slate-300 rounded-lg p-2" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lampiran Surat (Opsional)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg py-2 px-3 text-xs font-semibold cursor-pointer transition">
+              <span>📷 Foto Kamera</span>
+              <input type="file" id="fKamera" accept="image/*" capture="environment" onchange="pilihLampiran('fKamera')" class="hidden" />
+            </label>
+
+            <label class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg py-2 px-3 text-xs font-semibold cursor-pointer transition">
+              <span>📁 Pilih File / PDF</span>
+              <input type="file" id="fLampiran" accept="image/*,application/pdf" onchange="pilihLampiran('fLampiran')" class="hidden" />
+            </label>
+          </div>
+          <p id="selectedFileName" class="text-[11px] text-emerald-700 font-medium mt-1.5 hidden"></p>
           <p id="existingFileInfo" class="text-[11px] text-blue-600 mt-1 hidden"></p>
         </div>
 
@@ -404,10 +431,12 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyKPx6WKSsywoJRNbffXUzWEk7bJVGTpe33X11JRQHMMDRCX9IdkVkbX1Qg2GJPtsLv/exec";
+    const WEB_CLIENT_ID = "227901807148-drcvc2gm8borb004gu2j8u2lbs2v0eir.apps.googleusercontent.com";
 
     let googleIdToken = sessionStorage.getItem("sdnc1_id_token") || "";
     let currentUser = null;
     let allSurat = [];
+    let activeFileInputId = "fLampiran";
 
     const NAMA_BULAN = {
       "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
@@ -415,18 +444,71 @@
       "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
     };
 
-    window.addEventListener("DOMContentLoaded", () => {
+    function isNativeAndroidApp() {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
       const today = new Date();
       const mm = String(today.getMonth() + 1).padStart(2, "0");
       const yyyy = String(today.getFullYear());
       if (document.getElementById("rBulan")) document.getElementById("rBulan").value = mm;
       if (document.getElementById("rTahun")) document.getElementById("rTahun").value = yyyy;
 
+      // Deteksi otomatis apakah berjalan di APK Capacitor atau Browser Web
+      if (isNativeAndroidApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
+        document.getElementById("nativeLoginWrap").classList.remove("hidden");
+        document.getElementById("webLoginWrap").classList.add("hidden");
+        try {
+          await window.Capacitor.Plugins.SocialLogin.initialize({
+            google: {
+              webClientId: WEB_CLIENT_ID
+            }
+          });
+        } catch (e) {
+          console.error("Gagal inisialisasi SocialLogin:", e);
+        }
+      }
+
       if (googleIdToken) {
         verifyAndLoad(googleIdToken);
       }
     });
 
+    // Login khusus APK Android menggunakan @capgo/capacitor-social-login
+    async function loginNativeGoogle() {
+      const statusEl = document.getElementById("loginStatus");
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      statusEl.textContent = "Membuka pemilihan akun Google...";
+      statusEl.classList.remove("hidden");
+
+      try {
+        const res = await window.Capacitor.Plugins.SocialLogin.login({
+          provider: "google",
+          options: {}
+        });
+
+        const idToken = res && res.result ? res.result.idToken : "";
+        if (!idToken) {
+          statusEl.classList.add("hidden");
+          errEl.textContent = "Token Google (idToken) tidak diterima. Pastikan SHA-1 di Google Cloud Console sudah aktif.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        googleIdToken = idToken;
+        sessionStorage.setItem("sdnc1_id_token", googleIdToken);
+        await verifyAndLoad(googleIdToken);
+      } catch (err) {
+        statusEl.classList.add("hidden");
+        const msg = (err && err.message) ? err.message : JSON.stringify(err);
+        errEl.textContent = "Login Google dibatalkan atau gagal: " + msg;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    // Login khusus Browser Web menggunakan Google Identity Services
     function handleCredentialResponse(response) {
       if (!response || !response.credential) return;
       googleIdToken = response.credential;
@@ -472,7 +554,12 @@
       }
     }
 
-    function logoutApp() {
+    async function logoutApp() {
+      if (isNativeAndroidApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
+        try {
+          await window.Capacitor.Plugins.SocialLogin.logout({ provider: "google" });
+        } catch (e) {}
+      }
       sessionStorage.removeItem("sdnc1_id_token");
       googleIdToken = "";
       currentUser = null;
@@ -712,12 +799,29 @@
       }).join("");
     }
 
+    function pilihLampiran(inputId) {
+      activeFileInputId = inputId;
+      const otherId = inputId === "fKamera" ? "fLampiran" : "fKamera";
+      document.getElementById(otherId).value = "";
+
+      const input = document.getElementById(inputId);
+      const labelEl = document.getElementById("selectedFileName");
+      if (input.files && input.files[0]) {
+        labelEl.textContent = "File dipilih: " + input.files[0].name;
+        labelEl.classList.remove("hidden");
+      } else {
+        labelEl.classList.add("hidden");
+      }
+    }
+
     function openFormModal() {
       document.getElementById("formModalTitle").textContent = "Tambah Agenda Surat";
       document.getElementById("suratForm").reset();
+      activeFileInputId = "fLampiran";
       document.getElementById("editId").value = "";
       document.getElementById("lampiranExisting").value = "";
       document.getElementById("fLokasi").value = "";
+      document.getElementById("selectedFileName").classList.add("hidden");
       document.getElementById("existingFileInfo").classList.add("hidden");
       document.getElementById("fTanggal").value = new Date().toISOString().split("T")[0];
       document.getElementById("formModal").classList.remove("hidden");
@@ -737,6 +841,9 @@
       const { ketBersih, lokasiTeks } = parseKeteranganDanLokasi(item);
 
       document.getElementById("formModalTitle").textContent = "Edit Agenda Surat";
+      document.getElementById("suratForm").reset();
+      activeFileInputId = "fLampiran";
+      document.getElementById("selectedFileName").classList.add("hidden");
       document.getElementById("editId").value = item.id;
       document.getElementById("fJenis").value = item.jenis;
       document.getElementById("fTanggal").value = item.tanggal;
@@ -788,8 +895,8 @@
       try {
         let lampiranBase64 = "";
         let lampiranMime = "";
-        const fileInput = document.getElementById("fLampiran");
-        if (fileInput.files && fileInput.files[0]) {
+        const fileInput = document.getElementById(activeFileInputId);
+        if (fileInput && fileInput.files && fileInput.files[0]) {
           const converted = await fileToBase64(fileInput.files[0]);
           lampiranBase64 = converted.base64;
           lampiranMime = converted.mime;

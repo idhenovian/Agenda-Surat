@@ -4,36 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Agenda Surat - SD Negeri Cancung I Bubulan</title>
-  <link rel="icon" type="image/png" href="logo-sekolah.png" />
+  <title>Sistem Agenda Surat Digital Sekolah</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="logo-sekolah.png" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @page {
-      size: A4 portrait;
-      margin: 12mm 15mm;
-    }
+    @page { size: A4 portrait; margin: 12mm 15mm; }
     @media print {
-      html, body {
-        width: 210mm;
-        background: #fff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
+      html, body { width: 210mm; background: #fff !important; margin: 0 !important; padding: 0 !important; }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100% !important;
-        min-width: 100% !important;
-        max-width: 100% !important;
-        border: none !important;
-        background: #fff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
+      #printArea { position: absolute; left: 0; top: 0; width: 100% !important; min-width: 100% !important; max-width: 100% !important; border: none !important; background: #fff !important; padding: 0 !important; margin: 0 !important; }
       .no-print { display: none !important; }
       table { page-break-inside: auto; }
       tr { page-break-inside: avoid; page-break-after: auto; }
@@ -45,20 +26,19 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-  <!-- HALAMAN LOGIN GOOGLE / BELAJAR.ID -->
+  <!-- HALAMAN LOGIN -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 text-center border border-blue-100">
       <div class="flex justify-center items-center gap-4 mb-4">
-        <img src="logo-bojonegoro.png" alt="Logo Kab. Bojonegoro" class="w-14 h-16 object-contain" />
-        <img src="logo-sekolah.png" alt="Logo SDN Cancung 1" class="w-16 h-16 object-contain" />
+        <img id="loginLogoPemda" src="logo-bojonegoro.png" alt="Logo Pemda" class="w-14 h-16 object-contain" />
+        <img id="loginLogoSekolah" src="logo-sekolah.png" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
       </div>
       <h1 class="text-xl font-bold text-slate-900">Sistem Agenda Surat</h1>
-      <p class="text-sm font-semibold text-blue-800 mt-0.5">SD NEGERI CANCUNG I BUBULAN</p>
+      <p id="loginSchoolName" class="text-sm font-semibold text-blue-800 mt-0.5">SD NEGERI CANCUNG I BUBULAN</p>
       <p class="text-xs text-slate-500 mt-2 mb-6">
         Silakan masuk menggunakan akun Google atau akun <strong>belajar.id</strong> yang terdaftar pada Database PTK sekolah.
       </p>
 
-      <!-- Tombol Native Khusus APK Capacitor -->
       <div id="nativeLoginWrap" class="hidden my-4">
         <button type="button" onclick="loginNativeGoogle()" class="w-full flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-md transition">
           <span class="bg-white p-1.5 rounded-md flex items-center justify-center">
@@ -73,7 +53,6 @@
         </button>
       </div>
 
-      <!-- Tombol Resmi Google Identity Services (Khusus Browser Web) -->
       <div id="webLoginWrap" class="flex justify-center my-4">
         <div id="g_id_onload"
              data-client_id="227901807148-drcvc2gm8borb004gu2j8u2lbs2v0eir.apps.googleusercontent.com"
@@ -95,39 +74,40 @@
       <div id="loginStatus" class="mt-4 text-xs text-slate-600 hidden"></div>
       <div id="loginError" class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs hidden"></div>
 
-      <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400">
-        Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro
+      <div id="loginSchoolAddress" class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400">
+        Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172
       </div>
     </div>
   </div>
 
   <!-- APLIKASI UTAMA -->
   <div id="appScreen" class="hidden pb-20">
-    <!-- Header -->
     <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-10 h-10 shrink-0 rounded-lg bg-white p-1 flex items-center justify-center shadow">
-            <img src="logo-sekolah.png" alt="Logo Sekolah" class="w-full h-full object-contain" />
+            <img id="headerLogoSekolah" src="logo-sekolah.png" alt="Logo Sekolah" class="w-full h-full object-contain" />
           </div>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-bold leading-tight truncate">AGENDA SURAT DIGITAL</h1>
-            <p class="text-[11px] text-blue-200 truncate">SD Negeri Cancung I Bubulan</p>
+            <p id="headerSchoolName" class="text-[11px] text-blue-200 truncate">SD Negeri Cancung I Bubulan</p>
           </div>
         </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="text-right hidden sm:block">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="text-right hidden md:block mr-1">
             <p id="userNameLabel" class="text-xs font-semibold"></p>
             <p id="userRoleLabel" class="text-[10px] text-blue-200"></p>
           </div>
+          <button id="btnMonitoringLogin" onclick="openLogModal()" class="hidden bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs px-2.5 sm:px-3 py-1.5 rounded-lg font-bold transition shadow">
+            Log Login PTK
+          </button>
           <button onclick="logoutApp()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
             Keluar
           </button>
         </div>
       </div>
 
-      <!-- Bar Identitas User Khusus Layar HP -->
-      <div class="sm:hidden bg-blue-950/90 border-t border-blue-800 px-4 py-1.5 flex items-center justify-between text-[11px]">
+      <div class="md:hidden bg-blue-950/90 border-t border-blue-800 px-4 py-1.5 flex items-center justify-between text-[11px]">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
           <span id="mobileUserName" class="font-semibold text-white truncate"></span>
@@ -137,7 +117,6 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 mt-4 space-y-4">
-      <!-- Ringkasan Statistik & Tombol Aksi -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500">Total Surat</p>
@@ -161,7 +140,6 @@
         </div>
       </div>
 
-      <!-- Filter & Pencarian -->
       <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-2.5">
         <input id="searchInput" type="text" oninput="renderData()" placeholder="Cari nomor surat, perihal, instansi, penginput, atau lokasi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <div class="flex gap-2">
@@ -176,14 +154,12 @@
         </div>
       </div>
 
-      <!-- TAMPILAN KARTU RESPONSIF UNTUK HP -->
       <div id="suratCardList" class="md:hidden space-y-3">
         <div class="bg-white p-6 rounded-xl text-center text-slate-400 text-sm border border-slate-200">
           Memuat data agenda surat...
         </div>
       </div>
 
-      <!-- TAMPILAN TABEL LENGKAP UNTUK LAYAR BESAR (TERMASUK KOLOM PENGINPUT) -->
       <div class="hidden md:block bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
@@ -201,14 +177,73 @@
               </tr>
             </thead>
             <tbody id="suratTableBody" class="divide-y divide-slate-100 text-sm">
-              <tr>
-                <td colspan="9" class="py-8 text-center text-slate-400">Memuat data agenda surat...</td>
-              </tr>
+              <tr><td colspan="9" class="py-8 text-center text-slate-400">Memuat data agenda surat...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- MODAL MONITORING LOG AKTIVITAS LOGIN PTK -->
+  <div id="logModal" class="fixed inset-0 bg-black/60 z-40 hidden items-start justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl my-4 sm:my-6">
+      <div class="flex justify-between items-center gap-2 border-b pb-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Log Aktivitas Login PTK</h2>
+          <p class="text-xs text-slate-500">Pemantauan akun yang sudah maupun belum mencoba masuk aplikasi</p>
+        </div>
+        <button onclick="closeLogModal()" title="Tutup" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center text-xl font-bold transition">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4 text-center">
+        <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
+          <p class="text-[11px] text-slate-500">Total Akun PTK</p>
+          <p id="logTotalPtk" class="text-xl font-bold text-slate-800">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+          <p class="text-[11px] text-emerald-700">Sudah Login</p>
+          <p id="logSudahLogin" class="text-xl font-bold text-emerald-700">0</p>
+        </div>
+        <div class="bg-red-50 border border-red-200 p-2.5 rounded-xl">
+          <p class="text-[11px] text-red-700">Belum Login</p>
+          <p id="logBelumLogin" class="text-xl font-bold text-red-700">0</p>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <input id="searchLogInput" type="text" oninput="renderLogModal()" placeholder="Cari nama guru, email, atau status (sudah / belum)..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <!-- Tampilan Kartu HP untuk Log Login -->
+      <div id="logCardList" class="sm:hidden space-y-2.5 max-h-[60vh] overflow-y-auto"></div>
+
+      <!-- Tampilan Tabel Desktop untuk Log Login -->
+      <div class="hidden sm:block overflow-x-auto border border-slate-200 rounded-xl max-h-[60vh] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="py-2.5 px-3">No</th>
+              <th class="py-2.5 px-3">Nama PTK & Email</th>
+              <th class="py-2.5 px-3">Role</th>
+              <th class="py-2.5 px-3 text-center">Jumlah Login</th>
+              <th class="py-2.5 px-3 text-center">Input Surat</th>
+              <th class="py-2.5 px-3">Login Terakhir</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-between items-center mt-4 pt-3 border-t">
+        <button onclick="loadData()" class="px-3.5 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200">
+          Refresh Data
+        </button>
+        <button onclick="closeLogModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
+          Tutup
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL FORM TAMBAH / EDIT SURAT -->
@@ -270,7 +305,6 @@
           <textarea id="fKeterangan" rows="2" placeholder="Catatan opsional..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
         </div>
 
-        <!-- Kotak Status Lokasi GPS & Nama Alamat Otomatis -->
         <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-[11px] font-semibold text-emerald-900">Lokasi Input (GPS & Alamat Otomatis)</p>
@@ -281,7 +315,6 @@
           </button>
         </div>
 
-        <!-- Dua Pilihan Lampiran: Foto Kamera Langsung & Pilih File / PDF -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lampiran Surat (Opsional)</label>
           <div class="grid grid-cols-2 gap-2">
@@ -307,7 +340,7 @@
     </div>
   </div>
 
-  <!-- MODAL REKAP & LAPORAN RESMI (TANPA KOLOM PENGINPUT SAAT DICETAK) -->
+  <!-- MODAL REKAP & LAPORAN RESMI -->
   <div id="rekapModal" class="fixed inset-0 bg-black/60 z-40 hidden items-start justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl my-2 sm:my-6">
       <div class="sticky top-0 z-10 bg-white flex justify-between items-center gap-2 border-b pb-3 mb-4 no-print">
@@ -315,7 +348,6 @@
         <button onclick="closeRekapModal()" title="Tutup" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center text-xl font-bold transition">&times;</button>
       </div>
 
-      <!-- Filter Periode -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 no-print">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Laporan</label>
@@ -359,7 +391,6 @@
         </div>
       </div>
 
-      <!-- Tombol Download Excel, Print PDF & Tutup -->
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4 no-print">
         <div class="flex flex-wrap gap-2">
           <button onclick="downloadExcelServer()" id="btnExportExcel" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow">
@@ -374,31 +405,27 @@
         </button>
       </div>
 
-      <!-- AREA DOKUMEN RESMI DENGAN KOP SURAT (UKURAN A4) -->
       <div class="overflow-x-auto">
         <div id="printArea" class="border border-slate-300 p-5 sm:p-8 bg-white text-black min-w-[680px]">
-          <!-- Kop Surat -->
           <div class="flex items-center justify-between gap-3 pb-2">
-            <img src="logo-bojonegoro.png" alt="Logo Kab. Bojonegoro" class="w-16 h-20 object-contain shrink-0" />
+            <img id="kopLogoPemda" src="logo-bojonegoro.png" alt="Logo Pemda" class="w-16 h-20 object-contain shrink-0" />
             <div class="text-center flex-1">
-              <p class="text-sm sm:text-base font-bold leading-tight">PEMERINTAH KABUPATEN BOJONEGORO</p>
-              <p class="text-sm sm:text-base font-bold leading-tight">DINAS PENDIDIKAN</p>
-              <p class="text-base sm:text-lg font-extrabold leading-tight">SD NEGERI CANCUNG I BUBULAN</p>
-              <p class="text-[11px] leading-tight mt-0.5">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</p>
-              <p class="text-[11px] leading-tight">Email : admin@sdncancung1.sch.id | Website : sdncancung1.sch.id</p>
+              <p id="kopPemda" class="text-sm sm:text-base font-bold leading-tight">PEMERINTAH KABUPATEN BOJONEGORO</p>
+              <p id="kopDinas" class="text-sm sm:text-base font-bold leading-tight">DINAS PENDIDIKAN</p>
+              <p id="kopSekolah" class="text-base sm:text-lg font-extrabold leading-tight">SD NEGERI CANCUNG I BUBULAN</p>
+              <p id="kopAlamat" class="text-[11px] leading-tight mt-0.5">Alamat : Dukuh Rejo, Cancung, Kec. Bubulan, Kab. Bojonegoro, Jawa Timur 62172</p>
+              <p id="kopKontak" class="text-[11px] leading-tight">Email : admin@sdncancung1.sch.id | Website : sdncancung1.sch.id</p>
             </div>
-            <img src="logo-sekolah.png" alt="Logo SDN Cancung 1" class="w-16 h-16 object-contain shrink-0" />
+            <img id="kopLogoSekolah" src="logo-sekolah.png" alt="Logo Sekolah" class="w-16 h-16 object-contain shrink-0" />
           </div>
           <div class="kop-line-thick"></div>
           <div class="kop-line-thin mb-5"></div>
 
-          <!-- Judul Laporan -->
           <div class="text-center mb-4">
             <p id="rekapDocTitle" class="text-sm font-bold uppercase underline">BUKU AGENDA SURAT MASUK DAN SURAT KELUAR</p>
-            <p id="rekapDocPeriod" class="text-xs font-semibold uppercase mt-0.5">PERIODE BULAN DESEMBER TAHUN 2026</p>
+            <p id="rekapDocPeriod" class="text-xs font-semibold uppercase mt-0.5">PERIODE</p>
           </div>
 
-          <!-- Tabel Rekap Proporsional A4 (Hanya 7 Kolom Resmi, Tanpa Nama Penginput) -->
           <table class="w-full table-fixed border-collapse border border-black text-[11px]">
             <thead>
               <tr class="bg-slate-100">
@@ -414,14 +441,13 @@
             <tbody id="rekapTableBody"></tbody>
           </table>
 
-          <!-- Blok Tanda Tangan Kepala Sekolah -->
           <div class="flex justify-end mt-8 text-xs">
             <div class="w-64">
-              <p id="rekapSignDate">Cancung, 12 Desember 2026</p>
-              <p>Kepala SD Negeri Cancung 1 Bubulan</p>
+              <p id="rekapSignDate">Cancung, Tanggal</p>
+              <p id="rekapJabatanTtd">Kepala SD Negeri Cancung 1 Bubulan</p>
               <div class="h-16"></div>
-              <p class="font-bold underline">IDHE NOVIAN, S.Pd.</p>
-              <p>NIP. 19781115 201406 1 003</p>
+              <p id="rekapNamaKepsek" class="font-bold underline">IDHE NOVIAN, S.Pd.</p>
+              <p id="rekapNipKepsek">NIP. 19781115 201406 1 003</p>
             </div>
           </div>
         </div>
@@ -435,7 +461,9 @@
 
     let googleIdToken = sessionStorage.getItem("sdnc1_id_token") || "";
     let currentUser = null;
+    let schoolProfile = {};
     let allSurat = [];
+    let allLoginLogs = [];
     let activeFileInputId = "fLampiran";
 
     const NAMA_BULAN = {
@@ -448,6 +476,36 @@
       return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
     }
 
+    function applySchoolProfile(p) {
+      if (!p) return;
+      schoolProfile = p;
+      document.title = "Agenda Surat - " + (p.nama_sekolah || "Sekolah");
+      document.getElementById("loginSchoolName").textContent = p.nama_sekolah || "";
+      document.getElementById("loginSchoolAddress").textContent = p.alamat || "";
+      document.getElementById("headerSchoolName").textContent = p.nama_sekolah || "";
+
+      document.getElementById("kopPemda").textContent = p.nama_pemda || "";
+      document.getElementById("kopDinas").textContent = p.nama_dinas || "";
+      document.getElementById("kopSekolah").textContent = p.nama_sekolah || "";
+      document.getElementById("kopAlamat").textContent = "Alamat : " + (p.alamat || "");
+      document.getElementById("kopKontak").textContent = p.kontak || "";
+
+      document.getElementById("rekapJabatanTtd").textContent = p.jabatan_ttd || "Kepala Sekolah";
+      document.getElementById("rekapNamaKepsek").textContent = p.nama_kepsek || "";
+      document.getElementById("rekapNipKepsek").textContent = "NIP. " + (p.nip_kepsek || "-");
+
+      if (p.logo_pemda_url) {
+        document.getElementById("loginLogoPemda").src = p.logo_pemda_url;
+        document.getElementById("kopLogoPemda").src = p.logo_pemda_url;
+      }
+      if (p.logo_sekolah_url) {
+        document.getElementById("faviconLink").href = p.logo_sekolah_url;
+        document.getElementById("loginLogoSekolah").src = p.logo_sekolah_url;
+        document.getElementById("headerLogoSekolah").src = p.logo_sekolah_url;
+        document.getElementById("kopLogoSekolah").src = p.logo_sekolah_url;
+      }
+    }
+
     window.addEventListener("DOMContentLoaded", async () => {
       const today = new Date();
       const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -455,27 +513,19 @@
       if (document.getElementById("rBulan")) document.getElementById("rBulan").value = mm;
       if (document.getElementById("rTahun")) document.getElementById("rTahun").value = yyyy;
 
-      // Deteksi otomatis apakah berjalan di APK Capacitor atau Browser Web
       if (isNativeAndroidApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
         document.getElementById("nativeLoginWrap").classList.remove("hidden");
         document.getElementById("webLoginWrap").classList.add("hidden");
         try {
           await window.Capacitor.Plugins.SocialLogin.initialize({
-            google: {
-              webClientId: WEB_CLIENT_ID
-            }
+            google: { webClientId: WEB_CLIENT_ID }
           });
-        } catch (e) {
-          console.error("Gagal inisialisasi SocialLogin:", e);
-        }
+        } catch (e) {}
       }
 
-      if (googleIdToken) {
-        verifyAndLoad(googleIdToken);
-      }
+      if (googleIdToken) verifyAndLoad(googleIdToken);
     });
 
-    // Login khusus APK Android menggunakan @capgo/capacitor-social-login
     async function loginNativeGoogle() {
       const statusEl = document.getElementById("loginStatus");
       const errEl = document.getElementById("loginError");
@@ -484,31 +534,24 @@
       statusEl.classList.remove("hidden");
 
       try {
-        const res = await window.Capacitor.Plugins.SocialLogin.login({
-          provider: "google",
-          options: {}
-        });
-
+        const res = await window.Capacitor.Plugins.SocialLogin.login({ provider: "google", options: {} });
         const idToken = res && res.result ? res.result.idToken : "";
         if (!idToken) {
           statusEl.classList.add("hidden");
-          errEl.textContent = "Token Google (idToken) tidak diterima. Pastikan SHA-1 di Google Cloud Console sudah aktif.";
+          errEl.textContent = "Token Google tidak diterima.";
           errEl.classList.remove("hidden");
           return;
         }
-
         googleIdToken = idToken;
         sessionStorage.setItem("sdnc1_id_token", googleIdToken);
         await verifyAndLoad(googleIdToken);
       } catch (err) {
         statusEl.classList.add("hidden");
-        const msg = (err && err.message) ? err.message : JSON.stringify(err);
-        errEl.textContent = "Login Google dibatalkan atau gagal: " + msg;
+        errEl.textContent = "Login Google dibatalkan atau gagal: " + ((err && err.message) ? err.message : JSON.stringify(err));
         errEl.classList.remove("hidden");
       }
     }
 
-    // Login khusus Browser Web menggunakan Google Identity Services
     function handleCredentialResponse(response) {
       if (!response || !response.credential) return;
       googleIdToken = response.credential;
@@ -537,16 +580,28 @@
 
         currentUser = json.data.user;
         allSurat = json.data.suratList || [];
+        allLoginLogs = json.data.loginLogs || [];
+        if (json.data.profil) applySchoolProfile(json.data.profil);
 
         document.getElementById("userNameLabel").textContent = currentUser.nama;
         document.getElementById("userRoleLabel").textContent = `${currentUser.role} (${currentUser.email})`;
         document.getElementById("mobileUserName").textContent = currentUser.nama;
         document.getElementById("mobileUserRole").textContent = currentUser.role;
 
+        if (hasFullAdminAccess()) {
+          document.getElementById("btnMonitoringLogin").classList.remove("hidden");
+        } else {
+          document.getElementById("btnMonitoringLogin").classList.add("hidden");
+        }
+
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
         updateStats();
         renderData();
+
+        if (!document.getElementById("logModal").classList.contains("hidden")) {
+          renderLogModal();
+        }
       } catch (err) {
         statusEl.classList.add("hidden");
         errEl.textContent = "Koneksi gagal: " + err.message;
@@ -556,9 +611,7 @@
 
     async function logoutApp() {
       if (isNativeAndroidApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
-        try {
-          await window.Capacitor.Plugins.SocialLogin.logout({ provider: "google" });
-        } catch (e) {}
+        try { await window.Capacitor.Plugins.SocialLogin.logout({ provider: "google" }); } catch (e) {}
       }
       sessionStorage.removeItem("sdnc1_id_token");
       googleIdToken = "";
@@ -572,12 +625,9 @@
     }
 
     function updateStats() {
-      const total = allSurat.length;
-      const masuk = allSurat.filter(s => s.jenis === "MASUK").length;
-      const keluar = allSurat.filter(s => s.jenis === "KELUAR").length;
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statMasuk").textContent = masuk;
-      document.getElementById("statKeluar").textContent = keluar;
+      document.getElementById("statTotal").textContent = allSurat.length;
+      document.getElementById("statMasuk").textContent = allSurat.filter(s => s.jenis === "MASUK").length;
+      document.getElementById("statKeluar").textContent = allSurat.filter(s => s.jenis === "KELUAR").length;
     }
 
     function hasFullAdminAccess() {
@@ -586,16 +636,100 @@
       return r.includes("kepala") || r.includes("operator");
     }
 
+    // ==================== LOG AKTIVITAS LOGIN PTK ====================
+    function openLogModal() {
+      renderLogModal();
+      document.getElementById("logModal").classList.remove("hidden");
+      document.getElementById("logModal").classList.add("flex");
+    }
+
+    function closeLogModal() {
+      document.getElementById("logModal").classList.add("hidden");
+      document.getElementById("logModal").classList.remove("flex");
+    }
+
+    function renderLogModal() {
+      const total = allLoginLogs.length;
+      const sudah = allLoginLogs.filter(x => x.jumlahLogin > 0).length;
+      const belum = total - sudah;
+
+      document.getElementById("logTotalPtk").textContent = total;
+      document.getElementById("logSudahLogin").textContent = sudah;
+      document.getElementById("logBelumLogin").textContent = belum;
+
+      const q = (document.getElementById("searchLogInput").value || "").toLowerCase().trim();
+      const filtered = allLoginLogs.filter(item => {
+        if (!q) return true;
+        if (q === "sudah") return item.jumlahLogin > 0;
+        if (q === "belum") return item.jumlahLogin === 0;
+        return item.nama.toLowerCase().includes(q) ||
+          item.email.toLowerCase().includes(q) ||
+          item.role.toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById("logTableBody");
+      const cardList = document.getElementById("logCardList");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Data PTK tidak ditemukan.</td></tr>`;
+        cardList.innerHTML = `<div class="p-4 text-center text-slate-400 text-xs border rounded-xl">Data PTK tidak ditemukan.</div>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const statusBadge = item.jumlahLogin > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">${item.jumlahLogin}x</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Belum (0x)</span>`;
+
+        const suratBadge = item.jumlahInputSurat > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">${item.jumlahInputSurat} surat</span>`
+          : `<span class="text-slate-400">0</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3">${idx + 1}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-800">${item.nama}</div>
+              <div class="text-[11px] text-slate-500">${item.email}</div>
+            </td>
+            <td class="py-2.5 px-3">${item.role}</td>
+            <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+            <td class="py-2.5 px-3 text-center">${suratBadge}</td>
+            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${item.loginTerakhir}</td>
+          </tr>`;
+      }).join("");
+
+      cardList.innerHTML = filtered.map((item, idx) => {
+        const statusBadge = item.jumlahLogin > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Login: ${item.jumlahLogin}x</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-semibold">Belum Login (0x)</span>`;
+
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${item.nama}</p>
+                <p class="text-[11px] text-slate-500 truncate">${item.email}</p>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-200/70">
+              <span>Role: <strong>${item.role}</strong> | Input: <strong>${item.jumlahInputSurat}</strong></span>
+              <span>${item.loginTerakhir !== "-" ? item.loginTerakhir : "Belum pernah masuk"}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // ==================== GPS & ANTI MOCK LOCATION ====================
     function parseKeteranganDanLokasi(item) {
       const rawKet = String(item.keterangan || "");
       const match = rawKet.match(/\[Lokasi:\s*([^\]]+)\]/i);
       const lokasiTeks = item.lokasi || (match ? match[1].trim() : "");
       const ketBersih = rawKet.replace(/\s*\[Lokasi:\s*[^\]]+\]/gi, "").trim();
-
       const coordMatch = lokasiTeks.match(/(-?\d+\.\d+\s*,\s*-?\d+\.\d+)/);
       const koordinat = coordMatch ? coordMatch[1].replace(/\s+/g, "") : "";
       const namaAlamat = lokasiTeks.replace(/\(?-?\d+\.\d+\s*,\s*-?\d+\.\d+\)?/g, "").trim();
-
       return { ketBersih, lokasiTeks, koordinat, namaAlamat };
     }
 
@@ -605,57 +739,58 @@
         const res = await fetch(url);
         if (!res.ok) return "";
         const data = await res.json();
-
         const desa = data.locality || "";
         const kecamatan = (data.localityInfo && data.localityInfo.administrative)
           ? (data.localityInfo.administrative.find(a => a.adminLevel === 6 || a.adminLevel === 7)?.name || "")
           : "";
         const kab = data.city || data.principalSubdivision || "";
-
-        const bagian = [desa, kecamatan, kab].filter((v, i, arr) => v && arr.indexOf(v) === i);
-        return bagian.join(", ");
-      } catch (e) {
-        return "";
-      }
+        return [desa, kecamatan, kab].filter((v, i, arr) => v && arr.indexOf(v) === i).join(", ");
+      } catch (e) { return ""; }
     }
 
     function deteksiLokasiGPS() {
       const statusEl = document.getElementById("lokasiStatusText");
       const inputLokasi = document.getElementById("fLokasi");
+      const btnSimpan = document.getElementById("btnSaveSurat");
 
-      if (!navigator.geolocation) {
-        statusEl.textContent = "Perangkat tidak mendukung GPS";
-        return;
+      if (window.AndroidSecurity && typeof window.AndroidSecurity.isMockLocationActive === "function") {
+        if (window.AndroidSecurity.isMockLocationActive()) {
+          inputLokasi.value = "";
+          statusEl.innerHTML = "<span class='text-red-600 font-bold'>DITOLAK: Terdeteksi memakai Lokasi Palsu (Mock Location / Fake GPS). Matikan aplikasi lokasi palsu lalu klik Perbarui Lokasi.</span>";
+          if (btnSimpan) btnSimpan.disabled = true;
+          return;
+        } else {
+          if (btnSimpan) btnSimpan.disabled = false;
+        }
       }
 
+      if (!navigator.geolocation) { statusEl.textContent = "Perangkat tidak mendukung GPS"; return; }
       statusEl.textContent = "Mendeteksi titik lokasi GPS...";
 
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
+          if (window.AndroidSecurity && window.AndroidSecurity.isMockLocationActive()) {
+            inputLokasi.value = "";
+            statusEl.innerHTML = "<span class='text-red-600 font-bold'>DITOLAK: Lokasi palsu terdeteksi.</span>";
+            if (btnSimpan) btnSimpan.disabled = true;
+            return;
+          }
+
           const lat = pos.coords.latitude.toFixed(6);
           const lng = pos.coords.longitude.toFixed(6);
           const koordinat = `${lat}, ${lng}`;
-
           statusEl.textContent = `Mencari nama desa/jalan (${koordinat})...`;
           const alamat = await ambilNamaAlamatDariKoordinat(lat, lng);
-
           const hasilLengkap = alamat ? `${alamat} (${koordinat})` : koordinat;
           inputLokasi.value = hasilLengkap;
           statusEl.textContent = hasilLengkap;
         },
-        (err) => {
-          if (!inputLokasi.value) {
-            statusEl.textContent = "Lokasi belum aktif (Izinkan akses GPS di HP)";
-          }
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
-        }
+        () => { if (!inputLokasi.value) statusEl.textContent = "Lokasi belum aktif (Izinkan akses GPS di HP)"; },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     }
 
+    // ==================== RENDER DATA SURAT ====================
     function renderData() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const jenisFilter = document.getElementById("filterJenis").value;
@@ -682,31 +817,17 @@
         cardContainer.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-slate-400 text-xs border border-slate-200">Belum ada data surat yang sesuai.</div>`;
         return;
       }
-
       const isAdmin = hasFullAdminAccess();
-
       cardContainer.innerHTML = filtered.map((item, idx) => {
         const { ketBersih, lokasiTeks, koordinat, namaAlamat } = parseKeteranganDanLokasi(item);
-
         const badge = item.jenis === "MASUK"
           ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">SURAT MASUK</span>`
           : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">SURAT KELUAR</span>`;
-
-        const lampiranBtn = item.lampiran
-          ? `<a href="${item.lampiran}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">Lihat File</a>`
-          : ``;
-
+        const lampiranBtn = item.lampiran ? `<a href="${item.lampiran}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">Lihat File</a>` : ``;
         const targetMaps = koordinat || lokasiTeks;
-        const lokasiBtn = targetMaps
-          ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(targetMaps)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">Lihat Lokasi</a>`
-          : ``;
-
-        const infoLokasiHTML = lokasiTeks
-          ? `<p><span class="text-slate-400">Lokasi:</span> <span class="font-medium text-emerald-800">${namaAlamat || koordinat}</span>${namaAlamat && koordinat ? ` <span class="font-mono text-[10px] text-slate-500">(${koordinat})</span>` : ""}</p>`
-          : ``;
-
+        const lokasiBtn = targetMaps ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(targetMaps)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">Lihat Lokasi</a>` : ``;
+        const infoLokasiHTML = lokasiTeks ? `<p><span class="text-slate-400">Lokasi:</span> <span class="font-medium text-emerald-800">${namaAlamat || koordinat}</span>${namaAlamat && koordinat ? ` <span class="font-mono text-[10px] text-slate-500">(${koordinat})</span>` : ""}</p>` : ``;
         const emailInfo = item.emailPenginput ? ` <span class="text-slate-400">(${item.emailPenginput})</span>` : "";
-
         const canEdit = isAdmin || (currentUser && item.emailPenginput.toLowerCase() === currentUser.email.toLowerCase());
         const actionBtns = canEdit
           ? `<button onclick="editSurat('${item.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">Edit</button>
@@ -716,31 +837,24 @@
         return `
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
-                ${badge}
-              </div>
+              <div class="flex items-center gap-2"><span class="text-xs font-bold text-slate-400">#${idx + 1}</span>${badge}</div>
               <span class="text-xs font-medium text-slate-500">${item.tanggal}</span>
             </div>
-
             <div>
               <p class="text-[11px] font-semibold text-blue-800 break-all">No: ${item.nomor}</p>
               <h3 class="text-sm font-bold text-slate-900 leading-snug mt-0.5">${item.judul}</h3>
             </div>
-
             <div class="text-xs text-slate-600 space-y-0.5 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
               <p><span class="text-slate-400">Instansi:</span> <span class="font-medium text-slate-800">${item.instansi}</span></p>
               ${ketBersih ? `<p><span class="text-slate-400">Ket:</span> ${ketBersih}</p>` : ""}
               <p><span class="text-slate-400">Penginput:</span> <span class="font-medium text-slate-800">${item.penginput}</span>${emailInfo}</p>
               ${infoLokasiHTML}
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
               <div class="flex flex-wrap items-center gap-1.5">${lampiranBtn}${lokasiBtn}</div>
               <div class="flex items-center gap-1.5">${actionBtns}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -750,30 +864,17 @@
         tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada data surat yang sesuai.</td></tr>`;
         return;
       }
-
       const isAdmin = hasFullAdminAccess();
-
       tbody.innerHTML = filtered.map((item, idx) => {
         const { lokasiTeks, koordinat, namaAlamat } = parseKeteranganDanLokasi(item);
-
         const badge = item.jenis === "MASUK"
           ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">MASUK</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">KELUAR</span>`;
-
-        const lampiranBtn = item.lampiran
-          ? `<a href="${item.lampiran}" target="_blank" class="text-blue-600 underline text-xs font-medium block">Lihat File</a>`
-          : ``;
-
+        const lampiranBtn = item.lampiran ? `<a href="${item.lampiran}" target="_blank" class="text-blue-600 underline text-xs font-medium block">Lihat File</a>` : ``;
         const targetMaps = koordinat || lokasiTeks;
         const labelLokasi = namaAlamat || koordinat;
-        const lokasiBtn = targetMaps
-          ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(targetMaps)}" target="_blank" class="text-emerald-700 hover:underline text-xs font-medium block mt-0.5">${labelLokasi}</a>`
-          : ``;
-
-        const mediaCell = (lampiranBtn || lokasiBtn)
-          ? `${lampiranBtn}${lokasiBtn}`
-          : `<span class="text-slate-400 text-xs">-</span>`;
-
+        const lokasiBtn = targetMaps ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(targetMaps)}" target="_blank" class="text-emerald-700 hover:underline text-xs font-medium block mt-0.5">${labelLokasi}</a>` : ``;
+        const mediaCell = (lampiranBtn || lokasiBtn) ? `${lampiranBtn}${lokasiBtn}` : `<span class="text-slate-400 text-xs">-</span>`;
         const canEdit = isAdmin || (currentUser && item.emailPenginput.toLowerCase() === currentUser.email.toLowerCase());
         const actionBtns = canEdit
           ? `<button onclick="editSurat('${item.id}')" class="text-amber-600 hover:underline text-xs font-semibold mr-2">Edit</button>
@@ -794,16 +895,15 @@
             </td>
             <td class="py-3 px-3">${mediaCell}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">${actionBtns}</td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
     }
 
+    // ==================== FORM & LAMPIRAN ====================
     function pilihLampiran(inputId) {
       activeFileInputId = inputId;
       const otherId = inputId === "fKamera" ? "fLampiran" : "fKamera";
       document.getElementById(otherId).value = "";
-
       const input = document.getElementById(inputId);
       const labelEl = document.getElementById("selectedFileName");
       if (input.files && input.files[0]) {
@@ -837,7 +937,6 @@
     function editSurat(id) {
       const item = allSurat.find(s => String(s.id) === String(id));
       if (!item) return;
-
       const { ketBersih, lokasiTeks } = parseKeteranganDanLokasi(item);
 
       document.getElementById("formModalTitle").textContent = "Edit Agenda Surat";
@@ -856,11 +955,8 @@
       document.getElementById("fLokasi").value = lokasiTeks;
 
       const statusEl = document.getElementById("lokasiStatusText");
-      if (lokasiTeks) {
-        statusEl.textContent = `Tersimpan: ${lokasiTeks}`;
-      } else {
-        deteksiLokasiGPS();
-      }
+      if (lokasiTeks) statusEl.textContent = `Tersimpan: ${lokasiTeks}`;
+      else deteksiLokasiGPS();
 
       const infoEl = document.getElementById("existingFileInfo");
       if (item.lampiran) {
@@ -877,10 +973,7 @@
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const base64 = reader.result.split(",")[1];
-          resolve({ base64, mime: file.type });
-        };
+        reader.onload = () => resolve({ base64: reader.result.split(",")[1], mime: file.type });
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -929,9 +1022,8 @@
         });
         const json = await res.json();
 
-        if (!json.ok) {
-          alert(json.error || "Gagal menyimpan surat.");
-        } else {
+        if (!json.ok) alert(json.error || "Gagal menyimpan surat.");
+        else {
           allSurat = json.data.suratList || [];
           updateStats();
           renderData();
@@ -953,9 +1045,8 @@
           body: JSON.stringify({ action: "delete", token: googleIdToken, id })
         });
         const json = await res.json();
-        if (!json.ok) {
-          alert(json.error || "Gagal menghapus surat.");
-        } else {
+        if (!json.ok) alert(json.error || "Gagal menghapus surat.");
+        else {
           allSurat = json.data.suratList || [];
           updateStats();
           renderData();
@@ -965,6 +1056,7 @@
       }
     }
 
+    // ==================== REKAP & LAPORAN ====================
     function openRekapModal() {
       renderRekapPreview();
       document.getElementById("rekapModal").classList.remove("hidden");
@@ -977,8 +1069,7 @@
     }
 
     function toggleBulanSelect() {
-      const periode = document.getElementById("rPeriode").value;
-      document.getElementById("rBulanWrap").style.display = periode === "BULANAN" ? "block" : "none";
+      document.getElementById("rBulanWrap").style.display = document.getElementById("rPeriode").value === "BULANAN" ? "block" : "none";
     }
 
     function renderRekapPreview() {
@@ -987,30 +1078,24 @@
       const tahun = document.getElementById("rTahun").value;
       const jenis = document.getElementById("rJenis").value;
 
-      const labelJenis = jenis === "MASUK"
+      document.getElementById("rekapDocTitle").textContent = jenis === "MASUK"
         ? "BUKU AGENDA SURAT MASUK"
-        : jenis === "KELUAR"
-          ? "BUKU AGENDA SURAT KELUAR"
-          : "BUKU AGENDA SURAT MASUK DAN SURAT KELUAR";
+        : (jenis === "KELUAR" ? "BUKU AGENDA SURAT KELUAR" : "BUKU AGENDA SURAT MASUK DAN SURAT KELUAR");
 
-      const labelPeriod = periode === "BULANAN"
+      document.getElementById("rekapDocPeriod").textContent = periode === "BULANAN"
         ? `PERIODE BULAN ${NAMA_BULAN[bulan].toUpperCase()} TAHUN ${tahun}`
         : `PERIODE TAHUN ${tahun}`;
 
-      document.getElementById("rekapDocTitle").textContent = labelJenis;
-      document.getElementById("rekapDocPeriod").textContent = labelPeriod;
-
       const now = new Date();
       const tglIndo = `${now.getDate()} ${NAMA_BULAN[String(now.getMonth() + 1).padStart(2, "0")]} ${now.getFullYear()}`;
-      document.getElementById("rekapSignDate").textContent = `Cancung, ${tglIndo}`;
+      const tempat = schoolProfile.tempat_ttd || "Cancung";
+      document.getElementById("rekapSignDate").textContent = `${tempat}, ${tglIndo}`;
 
-      const chronological = [...allSurat].reverse();
-      const filtered = chronological.filter(item => {
+      const filtered = [...allSurat].reverse().filter(item => {
         const tgl = String(item.tanggal || "");
-        const matchTahun = tgl.startsWith(tahun);
-        const matchBulan = periode === "TAHUNAN" || tgl.substring(5, 7) === bulan;
-        const matchJenis = jenis === "ALL" || item.jenis === jenis;
-        return matchTahun && matchBulan && matchJenis;
+        return tgl.startsWith(tahun) &&
+          (periode === "TAHUNAN" || tgl.substring(5, 7) === bulan) &&
+          (jenis === "ALL" || item.jenis === jenis);
       });
 
       const tbody = document.getElementById("rekapTableBody");
@@ -1030,8 +1115,7 @@
             <td class="border border-black px-2 py-1 align-top break-words">${item.judul}</td>
             <td class="border border-black px-2 py-1 align-top break-words">${item.instansi}</td>
             <td class="border border-black px-1.5 py-1 align-top break-words">${ketBersih || "-"}</td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
     }
 
@@ -1039,30 +1123,21 @@
       const btn = document.getElementById("btnExportExcel");
       btn.disabled = true;
       btn.textContent = "Menyiapkan file Excel...";
-
       try {
-        const periode = document.getElementById("rPeriode").value;
-        const bulan = document.getElementById("rBulan").value;
-        const tahun = document.getElementById("rTahun").value;
-        const jenis = document.getElementById("rJenis").value;
-
         const res = await fetch(API_URL, {
           method: "POST",
           body: JSON.stringify({
             action: "exportExcel",
             token: googleIdToken,
-            periode,
-            bulan,
-            tahun,
-            jenis
+            periode: document.getElementById("rPeriode").value,
+            bulan: document.getElementById("rBulan").value,
+            tahun: document.getElementById("rTahun").value,
+            jenis: document.getElementById("rJenis").value
           })
         });
         const json = await res.json();
-        if (!json.ok) {
-          alert(json.error || "Gagal membuat file Excel.");
-        } else {
-          window.open(json.data.downloadUrl, "_blank");
-        }
+        if (!json.ok) alert(json.error || "Gagal membuat file Excel.");
+        else window.open(json.data.downloadUrl, "_blank");
       } catch (err) {
         alert("Gagal ekspor Excel: " + err.message);
       } finally {

@@ -130,11 +130,14 @@
           <p class="text-xs text-slate-500">Surat Keluar</p>
           <p id="statKeluar" class="text-2xl font-bold text-blue-600 mt-0.5">0</p>
         </div>
-        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-2">
-          <button onclick="openFormModal()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow transition">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-1.5">
+          <button onclick="openFormModal()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow transition">
             + Tambah Surat
           </button>
-          <button onclick="openRekapModal()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow transition">
+          <button onclick="openCekNomorModal()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold py-1.5 px-3 rounded-lg shadow transition">
+            Cek Nomor Surat
+          </button>
+          <button onclick="openRekapModal()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow transition">
             Cetak / Rekap
           </button>
         </div>
@@ -183,6 +186,79 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- MODAL CEK KODE & NOMOR URUT SURAT KELUAR (PRATINJAU) -->
+  <div id="cekNomorModal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl my-6 border-t-4 border-amber-500">
+      <div class="flex justify-between items-start gap-2 border-b pb-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Cek Kode & Nomor Urut Surat Keluar</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Pratinjau otomatis berdasarkan Permendagri 78/2012 (SD) sebelum cetak dokumen</p>
+        </div>
+        <button onclick="closeCekNomorModal()" title="Tutup" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center text-xl font-bold transition">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Perihal / Jenis Surat *</label>
+          <input id="cekPerihalInput" type="text" placeholder="Contoh: Surat keterangan aktif PIP, Undangan rapat, SKPTM..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); prosesCekNomor(); }" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="flex gap-2">
+          <div class="w-28">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Surat</label>
+            <select id="cekTahunSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="2026">2026</option>
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="flex-1 flex items-end">
+            <button type="button" id="btnProsesCekNomor" onclick="prosesCekNomor()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold py-2 px-4 rounded-lg shadow transition">
+              Cek Kode & Urutan
+            </button>
+          </div>
+        </div>
+
+        <!-- Hasil Pratinjau -->
+        <div id="hasilCekNomorBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-white rounded-lg p-2 border border-blue-100">
+              <span class="text-slate-500 block">Kode Klasifikasi</span>
+              <strong id="cekResKode" class="text-blue-900 text-sm">-</strong>
+              <span id="cekResKet" class="text-[11px] text-slate-600 block"></span>
+            </div>
+            <div class="bg-white rounded-lg p-2 border border-blue-100">
+              <span class="text-slate-500 block">Urut Terakhir (<span id="cekResTahun">-</span>)</span>
+              <strong id="cekResLast" class="text-slate-800 text-sm">0</strong>
+              <span class="text-[11px] text-emerald-700 block">Berikutnya: <strong id="cekResNext">1</strong></span>
+            </div>
+          </div>
+
+          <div class="bg-white border border-dashed border-blue-400 rounded-lg p-2.5 flex items-center justify-between gap-2">
+            <span id="cekResNomorLengkap" class="text-sm sm:text-base font-extrabold text-slate-900 break-all">-</span>
+            <button type="button" onclick="salinNomorPratinjau()" class="shrink-0 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition">
+              Salin
+            </button>
+          </div>
+
+          <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 leading-snug">
+            *Nomor ini hanya <strong>pratinjau (tidak tersimpan)</strong>. Segera input ke <strong>Agenda Surat Keluar</strong> setelah dicetak agar nomor tidak terpakai guru lain.
+          </p>
+
+          <button type="button" onclick="gunakanKeFormSurat()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">
+            Langsung Gunakan ke Form Tambah Surat
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end mt-4 pt-3 border-t">
+        <button type="button" onclick="closeCekNomorModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
+          Tutup
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL MONITORING LOG AKTIVITAS LOGIN PTK -->
@@ -468,6 +544,7 @@
     let allSurat = [];
     let allLoginLogs = [];
     let activeFileInputId = "fLampiran";
+    let lastPreviewResult = null;
 
     const NAMA_BULAN = {
       "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
@@ -637,6 +714,145 @@
       if (!currentUser || !currentUser.role) return false;
       const r = currentUser.role.toLowerCase().trim();
       return r.includes("kepala") || r.includes("operator");
+    }
+
+    // ==================== FITUR CEK KODE & NOMOR URUT SURAT KELUAR ====================
+    function openCekNomorModal() {
+      document.getElementById("hasilCekNomorBox").classList.add("hidden");
+      document.getElementById("cekPerihalInput").value = "";
+      document.getElementById("cekNomorModal").classList.remove("hidden");
+      document.getElementById("cekNomorModal").classList.add("flex");
+      setTimeout(() => document.getElementById("cekPerihalInput").focus(), 100);
+    }
+
+    function closeCekNomorModal() {
+      document.getElementById("cekNomorModal").classList.add("hidden");
+      document.getElementById("cekNomorModal").classList.remove("flex");
+    }
+
+    function deteksiKodeKlasifikasiSD(perihal) {
+      const text = String(perihal || "").toLowerCase().trim();
+      if (/(pip|beasiswa|kip|sktm|bantuan siswa|kesejahteraan)/.test(text)) {
+        return { kode: "422.5", keterangan: "Beasiswa / PIP" };
+      } else if (/(undangan|rapat|pertemuan|sosialisasi|musyawarah)/.test(text)) {
+        return { kode: "005", keterangan: "Undangan" };
+      } else if (/(sppd|perjalanan dinas|tugas luar)/.test(text)) {
+        return { kode: "094", keterangan: "Perjalanan Dinas (SPPD)" };
+      } else if (/(bos|bosp|bosda|spj|keuangan|rkas|arkas|anggaran|pajak|bendahara|kas)/.test(text)) {
+        return { kode: "900", keterangan: "Keuangan / BOS / SPJ" };
+      } else if (/(skptm|pembagian tugas|mengajar|guru teladan)/.test(text)) {
+        return { kode: "800", keterangan: "Kepegawaian / SK Pembagian Tugas" };
+      } else if (/(sk |keputusan|gtt|ptt|cuti|kgb|pangkat|kepegawaian|pensiun|kp4|tugas)/.test(text)) {
+        return { kode: "800", keterangan: "Kepegawaian / SK / Tugas" };
+      } else if (/(kurikulum|kosp|ksp|jadwal pelajaran)/.test(text)) {
+        return { kode: "423.5", keterangan: "Kurikulum" };
+      } else if (/(ujian|asesmen|anbk|tka|try out|pas|pts|sas|sts)/.test(text)) {
+        return { kode: "423.7", keterangan: "Ujian / Asesmen" };
+      } else if (/(ppdb|spmb|pendaftaran|siswa baru)/.test(text)) {
+        return { kode: "422.1", keterangan: "Pendaftaran / PPDB" };
+      } else if (/(libur|hari besar|cuti bersama)/.test(text)) {
+        return { kode: "422.3", keterangan: "Hari Libur" };
+      } else if (/(gedung|buku|perlengkapan|sarpras|rehab|bangunan)/.test(text)) {
+        return { kode: "425", keterangan: "Sarana Pendidikan" };
+      }
+      return { kode: "421.2", keterangan: "Sekolah Dasar (Umum)" };
+    }
+
+    async function prosesCekNomor() {
+      const inputEl = document.getElementById("cekPerihalInput");
+      const perihal = inputEl.value.trim();
+      if (!perihal) {
+        alert("Silakan ketik perihal surat terlebih dahulu.");
+        inputEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnProsesCekNomor");
+      btn.disabled = true;
+      btn.textContent = "Mengecek...";
+
+      try {
+        // Ambil data terbaru dari spreadsheet agar urutan akurat (anti bentrok)
+        if (googleIdToken) {
+          await loadData();
+        }
+
+        const tahunTarget = parseInt(document.getElementById("cekTahunSelect").value, 10);
+        const klasifikasi = deteksiKodeKlasifikasiSD(perihal);
+        const kodeInstansi = (schoolProfile && schoolProfile.kode_unit_surat)
+          ? String(schoolProfile.kode_unit_surat).trim()
+          : "412.201.2.095";
+
+        let lastNoUrut = 0;
+        allSurat.forEach(item => {
+          if (String(item.jenis || "").toUpperCase() !== "KELUAR") return;
+          const parts = String(item.nomor || "").trim().split("/");
+          if (parts.length >= 4) {
+            const tahunDiNomor = parseInt(parts[parts.length - 1], 10);
+            const urutDiNomor = parseInt(parts[1], 10);
+            if (tahunDiNomor === tahunTarget && !isNaN(urutDiNomor) && urutDiNomor > lastNoUrut) {
+              lastNoUrut = urutDiNomor;
+            }
+          }
+        });
+
+        const nextNoUrut = lastNoUrut + 1;
+        const nomorLengkap = `${klasifikasi.kode}/${nextNoUrut}/${kodeInstansi}/${tahunTarget}`;
+
+        lastPreviewResult = {
+          perihal,
+          kode: klasifikasi.kode,
+          keterangan: klasifikasi.keterangan,
+          tahun: tahunTarget,
+          lastNoUrut,
+          nextNoUrut,
+          nomorLengkap
+        };
+
+        document.getElementById("cekResKode").textContent = klasifikasi.kode;
+        document.getElementById("cekResKet").textContent = klasifikasi.keterangan;
+        document.getElementById("cekResTahun").textContent = tahunTarget;
+        document.getElementById("cekResLast").textContent = lastNoUrut;
+        document.getElementById("cekResNext").textContent = nextNoUrut;
+        document.getElementById("cekResNomorLengkap").textContent = nomorLengkap;
+        document.getElementById("hasilCekNomorBox").classList.remove("hidden");
+      } catch (err) {
+        alert("Gagal mengecek nomor: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Cek Kode & Urutan";
+      }
+    }
+
+    function salinNomorPratinjau() {
+      const teks = document.getElementById("cekResNomorLengkap").textContent;
+      if (!teks || teks === "-") return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(() => {
+          alert("Nomor surat berhasil disalin:\n" + teks);
+        }).catch(() => fallbackCopyText(teks));
+      } else {
+        fallbackCopyText(teks);
+      }
+    }
+
+    function fallbackCopyText(teks) {
+      const ta = document.createElement("textarea");
+      ta.value = teks;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("Nomor surat berhasil disalin:\n" + teks);
+    }
+
+    function gunakanKeFormSurat() {
+      if (!lastPreviewResult) return;
+      closeCekNomorModal();
+      openFormModal();
+      document.getElementById("fJenis").value = "KELUAR";
+      document.getElementById("fNomor").value = lastPreviewResult.nomorLengkap;
+      document.getElementById("fJudul").value = lastPreviewResult.perihal;
     }
 
     // ==================== LOG AKTIVITAS LOGIN PTK ====================

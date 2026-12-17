@@ -276,7 +276,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Surat *</label>
-            <input type="text" id="fNomor" required placeholder="Contoh: 421.2/015/412.201/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <input type="text" id="fNomor" required placeholder="Isi - untuk nomor otomatis" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <p class="mt-1 text-[11px] text-slate-500 leading-snug">
+              * Khusus <strong>Surat Keluar</strong>: isi tanda <strong>-</strong> (strip) jika ingin nomor dibuat otomatis oleh sistem.
+            </p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
@@ -866,7 +869,7 @@
       }
       const isAdmin = hasFullAdminAccess();
       tbody.innerHTML = filtered.map((item, idx) => {
-        const { lokasiTeks, koordinat, namaAlamat } = parseKeteranganDanLokasi(item);
+        const { ketBersih, lokasiTeks, koordinat, namaAlamat } = parseKeteranganDanLokasi(item);
         const badge = item.jenis === "MASUK"
           ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">MASUK</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">KELUAR</span>`;
@@ -887,7 +890,10 @@
             <td class="py-3 px-3">${badge}</td>
             <td class="py-3 px-3 whitespace-nowrap">${item.tanggal}</td>
             <td class="py-3 px-3 font-medium text-slate-800 break-words max-w-[170px]">${item.nomor}</td>
-            <td class="py-3 px-3 font-medium text-slate-900">${item.judul}</td>
+            <td class="py-3 px-3">
+              <div class="font-medium text-slate-900">${item.judul}</div>
+              ${ketBersih ? `<div class="text-[11px] text-slate-500 mt-0.5">Ket: ${ketBersih}</div>` : ""}
+            </td>
             <td class="py-3 px-3">${item.instansi}</td>
             <td class="py-3 px-3">
               <div class="text-xs font-semibold text-slate-800">${item.penginput || "-"}</div>
